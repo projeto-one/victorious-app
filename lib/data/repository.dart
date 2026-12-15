@@ -205,6 +205,10 @@ String friendlyError(Object e) {
   if (m.contains('email not confirmed')) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
   if (m.contains('already registered') || m.contains('already exists')) return 'Este e-mail já tem cadastro. Tente entrar.';
   if (m.contains('password should be at least')) return 'A senha precisa ter pelo menos 6 caracteres.';
+  if (m.contains('password should contain') || m.contains('weak password') || m.contains('weak_password')) {
+    return 'Senha fraca: use letra maiúscula, letra minúscula, número e caractere especial.';
+  }
+  if (m.contains('same password') || m.contains('should be different')) return 'A nova senha precisa ser diferente da atual.';
   if (m.contains('rate limit') || m.contains('too many')) return 'Muitas tentativas. Aguarde um pouco e tente de novo.';
   if (m.contains('network') || m.contains('socket') || m.contains('failed host lookup') || m.contains('clientexception')) {
     return 'Sem conexão com a internet.';
