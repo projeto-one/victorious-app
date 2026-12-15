@@ -1,0 +1,211 @@
+import 'dart:typed_data';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'models.dart';
+
+/// Todo o acesso ao Supabase fica aqui.
+class Repo {
+  Repo._();
+  static final Repo I = Repo._();
+
+  SupabaseClient get _db => Supabase.instance.client;
+  String? get uid => _db.auth.currentUser?.id;
+
+  // ---------- Auth ----------
+  Future<void> signIn(String email, String password) async {
+    await _db.auth.signInWithPassword(email: email.trim(), password: password);
+  }
+
+  /// Nome e telefone vão nos metadados; o banco cria o perfil sozinho (trigger).
+  Future<bool> signUp({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    final res = await _db.auth.signUp(
+      email: email.trim(),
+      password: password,
+      data: {'name': name.trim(), 'phone': phone.trim()},
+    );
+    // Se o projeto exige confirmação de e-mail, não vem sessão.
+    return res.session != null;
+  }
+
+  Future<void> resetPassword(String email) => _db.auth.resetPasswordForEmail(email.trim());
+
+  Future<void> signOut() => _db.auth.signOut();
+
+  Future<void> deleteAccount() async {
+    await _db.rpc('delete_my_account');
+    try {
+      await _db.auth.signOut();
+    } catch (_) {}
+  }
+
+  // ---------- Perfil ----------
+  Future<Profile?> myProfile() async {
+    if (uid == null) return null;
+    final row = await _db.from('profiles').select().eq('id', uid!).maybeSingle();
+    return row == null ? null : Profile.fromMap(row);
+  }
+
+  Future<void> touchLastSeen() async {
+    try {
+      await _db.rpc('touch_last_seen');
+    } catch (_) {}
+  }
+
+  Future<void> updateProfile({String? name, String? phone}) async {
+    await _db.from('profiles').update({
+      if (name != null) 'name': name.trim(),
+      if (phone != null) 'phone': phone.trim(),
+    }).eq('id', uid!);
+  }
+
+  Future<String> uploadAvatar(Uint8List bytes, String extension) async {
+    final path = '$uid/avatar.$extension';
+    final storage = _db.storage.from('avatars');
+    await storage.uploadBinary(
+      path,
+      bytes,
+      fileOptions: FileOptions(upsert: true, contentType: 'image/$extension'),
+    );
+    // carimbo de tempo evita que o app mostre a foto antiga em cache
+    final url = '${storage.getPublicUrl(path)}?v=${DateTime.now().millisecondsSinceEpoch}';
+    await _db.from('profiles').update({'avatar_url': url}).eq('id', uid!);
+    return url;
+  }
+
+  // ---------- Devocionais ----------
+  Future<Devotional?> todaysDevotional() async {
+    // O banco só devolve publicados com data <= hoje; o mais recente é o "do dia".
+    final row = await _db
+        .from('devotionals')
+        .select()
+        .order('publish_date', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    return row == null ? null : Devotional.fromMap(row);
+  }
+
+  Future<List<Devotional>> allDevotionals() async {
+    final rows = await _db.from('devotionals').select().order('publish_date', ascending: false);
+    return rows.map<Devotional>((r) => Devotional.fromMap(r)).toList();
+  }
+
+  Future<Devotional?> devotional(String id) async {
+    final row = await _db.from('devotionals').select().eq('id', id).maybeSingle();
+    return row == null ? null : Devotional.fromMap(row);
+  }
+
+  // ---------- Conclusão / estatísticas ----------
+  Future<UserStats> myStats() async {
+    try {
+      final res = await _db.rpc('my_stats');
+      return UserStats.fromMap(Map<String, dynamic>.from(res as Map));
+    } catch (_) {
+      return UserStats.empty();
+    }
+  }
+
+  Future<Set<String>> completedIds() async {
+    final rows = await _db.from('devotional_completions').select('devotional_id').eq('user_id', uid!);
+    return rows.map<String>((r) => r['devotional_id'] as String).toSet();
+  }
+
+  Future<void> complete(String devotionalId) async {
+    await _db.from('devotional_completions').upsert(
+      {'user_id': uid, 'devotional_id': devotionalId},
+      onConflict: 'user_id,devotional_id',
+      ignoreDuplicates: true,
+    );
+  }
+
+  // ---------- Favoritos ----------
+  Future<Set<String>> favoriteIds() async {
+    final rows = await _db.from('favorites').select('devotional_id').eq('user_id', uid!);
+    return rows.map<String>((r) => r['devotional_id'] as String).toSet();
+  }
+
+  Future<List<Devotional>> favorites() async {
+    final rows = await _db
+        .from('favorites')
+        .select('created_at, devotionals(*)')
+        .eq('user_id', uid!)
+        .order('created_at', ascending: false);
+    return rows
+        .where((r) => r['devotionals'] != null)
+        .map<Devotional>((r) => Devotional.fromMap(Map<String, dynamic>.from(r['devotionals'])))
+        .toList();
+  }
+
+  Future<void> setFavorite(String devotionalId, bool value) async {
+    if (value) {
+      await _db.from('favorites').upsert(
+        {'user_id': uid, 'devotional_id': devotionalId},
+        onConflict: 'user_id,devotional_id',
+        ignoreDuplicates: true,
+      );
+    } else {
+      await _db.from('favorites').delete().eq('user_id', uid!).eq('devotional_id', devotionalId);
+    }
+  }
+
+  // ---------- Progresso do áudio ----------
+  Future<int> positionFor(String devotionalId) async {
+    final row = await _db
+        .from('listening_progress')
+        .select('position_seconds')
+        .eq('user_id', uid!)
+        .eq('devotional_id', devotionalId)
+        .maybeSingle();
+    return (row?['position_seconds'] ?? 0) as int;
+  }
+
+  Future<void> savePosition(String devotionalId, int seconds) async {
+    await _db.from('listening_progress').upsert({
+      'user_id': uid,
+      'devotional_id': devotionalId,
+      'position_seconds': seconds,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, onConflict: 'user_id,devotional_id');
+  }
+
+  /// Último devocional começado e ainda não concluído.
+  Future<InProgress?> continueListening() async {
+    final done = await completedIds();
+    final rows = await _db
+        .from('listening_progress')
+        .select('position_seconds, devotionals(*)')
+        .eq('user_id', uid!)
+        .gt('position_seconds', 5)
+        .order('updated_at', ascending: false)
+        .limit(10);
+    for (final r in rows) {
+      final d = r['devotionals'];
+      if (d == null) continue;
+      final dev = Devotional.fromMap(Map<String, dynamic>.from(d));
+      if (done.contains(dev.id)) continue;
+      return InProgress(dev, r['position_seconds'] as int);
+    }
+    return null;
+  }
+}
+
+/// Traduz os erros mais comuns do Supabase para português.
+String friendlyError(Object e) {
+  final msg = e is AuthException ? e.message : e.toString();
+  final m = msg.toLowerCase();
+  if (m.contains('invalid login credentials')) return 'E-mail ou senha incorretos.';
+  if (m.contains('email not confirmed')) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
+  if (m.contains('already registered') || m.contains('already exists')) return 'Este e-mail já tem cadastro. Tente entrar.';
+  if (m.contains('password should be at least')) return 'A senha precisa ter pelo menos 6 caracteres.';
+  if (m.contains('rate limit') || m.contains('too many')) return 'Muitas tentativas. Aguarde um pouco e tente de novo.';
+  if (m.contains('network') || m.contains('socket') || m.contains('failed host lookup') || m.contains('clientexception')) {
+    return 'Sem conexão com a internet.';
+  }
+  if (m.contains('invalid email') || m.contains('unable to validate email')) return 'E-mail inválido.';
+  return 'Algo deu errado. Tente de novo.';
+}
