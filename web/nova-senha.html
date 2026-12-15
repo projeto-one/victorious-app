@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nova senha | VICTORIOUS</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#231C4A,#0A0A1A 70%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#fff}
+.card{width:100%;max-width:400px;margin:24px;padding:36px 28px;background:#12122B;border:1px solid #2A2A4D;border-radius:24px;text-align:center}
+img{width:110px} .tag{color:#4F7DFF;font-size:11px;letter-spacing:3px;font-weight:700;margin:10px 0 24px}
+h1{font-size:22px;margin:0 0 10px} p{color:#B8B8CC;line-height:1.6;font-size:15px;margin:0 0 20px}
+.btn{display:block;width:100%;box-sizing:border-box;padding:15px;border:0;border-radius:26px;background:linear-gradient(90deg,#5B6CFF,#9B5CF6);color:#fff;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+input{width:100%;box-sizing:border-box;padding:15px 16px;margin:0 0 12px;border-radius:14px;border:1px solid #2A2A4D;background:#0F0F24;color:#fff;font-size:15px}
+.err{color:#F87171;font-size:13px;min-height:18px;margin:4px 0 12px} .ok{color:#34D399}
+</style></head><body><div class="card">
+<img src="assets/assets/images/logo.png" alt="VICTORIOUS"><div class="tag">TRANSCENDE 365</div>
+<div id="box"><h1>Crie sua nova senha</h1><p>Digite a nova senha da sua conta.</p>
+<input id="p1" type="password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password">
+<input id="p2" type="password" placeholder="Confirme a nova senha" autocomplete="new-password">
+<div id="msg" class="err"></div><button class="btn" id="go">Salvar nova senha</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient("https://zgahngozkdjpafmiukyw.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnYWhuZ296a2RqcGFmbWl1a3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTE1MTIsImV4cCI6MjEwNzA4NzUxMn0.flQoe0J3ylpEzyILMLskriF5xcC4gsx3eBhzVhUoeRA",{auth:{detectSessionInUrl:true,persistSession:false}});
+const msg=document.getElementById('msg');
+const h=new URLSearchParams(location.hash.slice(1));
+if(h.get('error_description')){document.getElementById('box').innerHTML='<h1>Link expirado</h1><p>Peça um novo link em "Esqueceu sua senha?" na tela de login do app.</p><a class="btn" href="./">Abrir o VICTORIOUS</a>';}
+document.getElementById('go')?.addEventListener('click',async()=>{
+ const a=document.getElementById('p1').value,b=document.getElementById('p2').value;
+ if(a.length<6){msg.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}
+ if(a!==b){msg.textContent='As senhas não conferem.';return;}
+ msg.textContent='Salvando...';
+ const {data:s}=await sb.auth.getSession();
+ if(!s.session){msg.textContent='Link inválido ou expirado. Peça um novo link no app.';return;}
+ const {error}=await sb.auth.updateUser({password:a});
+ if(error){msg.textContent='Não foi possível salvar. Tente de novo.';return;}
+ await sb.auth.signOut();
+ document.getElementById('box').innerHTML='<h1 class="ok">Senha alterada! ✅</h1><p>Agora é só voltar ao app e entrar com a nova senha.</p><a class="btn" href="./">Abrir o VICTORIOUS</a>';
+});
+</script></body></html>
