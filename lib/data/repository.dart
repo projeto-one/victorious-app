@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../config.dart';
 import 'models.dart';
 
 /// Todo o acesso ao Supabase fica aqui.
@@ -28,12 +29,14 @@ class Repo {
       email: email.trim(),
       password: password,
       data: {'name': name.trim(), 'phone': phone.trim()},
+      emailRedirectTo: AppConfig.emailConfirmedUrl,
     );
     // Se o projeto exige confirmação de e-mail, não vem sessão.
     return res.session != null;
   }
 
-  Future<void> resetPassword(String email) => _db.auth.resetPasswordForEmail(email.trim());
+  Future<void> resetPassword(String email) =>
+      _db.auth.resetPasswordForEmail(email.trim(), redirectTo: AppConfig.resetPasswordUrl);
 
   Future<void> signOut() => _db.auth.signOut();
 
