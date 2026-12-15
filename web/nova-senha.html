@@ -10,7 +10,8 @@ input{width:100%;box-sizing:border-box;padding:15px 16px;margin:0 0 12px;border-
 </style></head><body><div class="card">
 <img src="assets/assets/images/logo.png" alt="VICTORIOUS"><div style="height:20px"></div>
 <div id="box"><h1>Crie sua nova senha</h1><p>Digite a nova senha da sua conta.</p>
-<input id="p1" type="password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password">
+<input id="p1" type="password" placeholder="Nova senha" autocomplete="new-password">
+<p style="font-size:12px;text-align:left;margin:-4px 0 12px">A senha precisa ter pelo menos 6 caracteres, com letra maiúscula, letra minúscula, número e caractere especial.</p>
 <input id="p2" type="password" placeholder="Confirme a nova senha" autocomplete="new-password">
 <div id="msg" class="err"></div><button class="btn" id="go">Salvar nova senha</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -21,13 +22,14 @@ const h=new URLSearchParams(location.hash.slice(1));
 if(h.get('error_description')){document.getElementById('box').innerHTML='<h1>Link expirado</h1><p>Peça um novo link em "Esqueceu sua senha?" na tela de login do app.</p><a class="btn" href="./">Abrir o VICTORIOUS</a>';}
 document.getElementById('go')?.addEventListener('click',async()=>{
  const a=document.getElementById('p1').value,b=document.getElementById('p2').value;
- if(a.length<6){msg.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}
+ const falta=[];if(a.length<6)falta.push('pelo menos 6 caracteres');if(!/[A-Z]/.test(a))falta.push('uma letra maiúscula');if(!/[a-z]/.test(a))falta.push('uma letra minúscula');if(!/[0-9]/.test(a))falta.push('um número');if(!/[^A-Za-z0-9]/.test(a))falta.push('um caractere especial');
+ if(falta.length){msg.textContent='Falta '+(falta.length>1?falta.slice(0,-1).join(', ')+' e '+falta.slice(-1):falta[0])+' na senha.';return;}
  if(a!==b){msg.textContent='As senhas não conferem.';return;}
  msg.textContent='Salvando...';
  const {data:s}=await sb.auth.getSession();
  if(!s.session){msg.textContent='Link inválido ou expirado. Peça um novo link no app.';return;}
  const {error}=await sb.auth.updateUser({password:a});
- if(error){msg.textContent='Não foi possível salvar. Tente de novo.';return;}
+ if(error){msg.textContent=/should contain|weak/i.test(error.message)?'Senha fraca: use maiúscula, minúscula, número e caractere especial.':/different|same/i.test(error.message)?'A nova senha precisa ser diferente da atual.':'Não foi possível salvar. Tente de novo.';return;}
  await sb.auth.signOut();
  document.getElementById('box').innerHTML='<h1 class="ok">Senha alterada! ✅</h1><p>Agora é só voltar ao app e entrar com a nova senha.</p><a class="btn" href="./">Abrir o VICTORIOUS</a>';
 });
