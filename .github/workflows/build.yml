@@ -30,7 +30,7 @@ jobs:
       - name: Ícone do app
         run: |
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
-          python3 -c "from PIL import Image; Image.open('assets/icon/icon.png').convert('RGB').save('assets/icon/icon.png'); Image.open('assets/icon/icon_foreground.png').convert('RGBA').save('assets/icon/icon_foreground.png')"
+          python3 tool/make_icons.py
           dart run flutter_launcher_icons
       - name: Verificar código
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
@@ -70,7 +70,7 @@ jobs:
       - name: Ícone do app
         run: |
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
-          python3 -c "from PIL import Image; Image.open('assets/icon/icon.png').convert('RGB').save('assets/icon/icon.png'); Image.open('assets/icon/icon_foreground.png').convert('RGBA').save('assets/icon/icon_foreground.png')"
+          python3 tool/make_icons.py
           dart run flutter_launcher_icons
       - name: APK Android
         run: flutter build apk --release
