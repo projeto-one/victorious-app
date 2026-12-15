@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel | VICTORIOUS</title>
+<style>
+  :root{--bg:#0A0A1A;--card:#12122B;--card2:#1A1A38;--line:#2A2A4D;--txt:#fff;--mut:#9A9AB5;--pri:#5B6CFF;--pur:#9B5CF6;--acc:#4F7DFF;--ok:#34D399;--warn:#F59E0B;--bad:#F87171}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px}
+  a{color:var(--acc)}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px}
+  header{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,10,26,.92);backdrop-filter:blur(8px);z-index:5}
+  header img{height:34px} header .t{font-weight:700;letter-spacing:.5px} header .sp{flex:1} header .who{color:var(--mut);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:24px;border:0;cursor:pointer;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(90deg,var(--pri),var(--pur))}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  .btn.small{padding:7px 14px;font-size:13px}
+  .btn:disabled{opacity:.5;cursor:default}
+  input,textarea,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0F0F24;color:#fff;font:inherit}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--pri)}
+  textarea{min-height:120px;resize:vertical;line-height:1.5}
+  label{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
+  .f{margin-bottom:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+  .center{min-height:80vh;display:flex;align-items:center;justify-content:center}
+  .login{width:100%;max-width:380px;text-align:center}
+  .login img{width:120px;margin-bottom:8px}
+  .tag{color:var(--acc);font-size:11px;letter-spacing:3px;font-weight:700;margin-bottom:24px}
+  .msg{min-height:20px;font-size:13px;margin:8px 0}
+  .msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+  .bar{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .bar h1{margin:0;font-size:24px;flex:1}
+  .stats{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;min-width:140px}
+  .stat b{display:block;font-size:22px} .stat span{color:var(--mut);font-size:12px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .thumb{width:54px;height:54px;border-radius:12px;object-fit:cover;background:var(--card2);display:block}
+  .pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700}
+  .pill.published{background:rgba(52,211,153,.15);color:var(--ok)}
+  .pill.draft{background:rgba(245,158,11,.15);color:var(--warn)}
+  .pill.archived{background:rgba(154,154,181,.15);color:var(--mut)}
+  .pill.sched{background:rgba(79,125,255,.15);color:var(--acc)}
+  .mut{color:var(--mut);font-size:13px}
+  .drop{border:1px dashed var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center;background:#0F0F24}
+  .drop img{width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--card2)}
+  .drop audio{width:100%}
+  .hidden{display:none!important}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 16px;z-index:10}
+  .modal .card{width:100%;max-width:760px}
+  .row-actions{display:flex;gap:6px;justify-content:flex-end}
+  .progress{height:4px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pur));transition:width .2s}
+  .empty{text-align:center;padding:40px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="vLogin" class="center hidden">
+  <div class="card login">
+    <img src="assets/assets/images/logo.png" alt="VICTORIOUS">
+    <div class="tag">PAINEL ADMINISTRATIVO</div>
+    <div class="f"><input id="lEmail" type="email" placeholder="E-mail" autocomplete="username"></div>
+    <div class="f"><input id="lPass" type="password" placeholder="Senha" autocomplete="current-password"></div>
+    <button class="btn" id="lGo" style="width:100%">Entrar</button>
+    <div id="lMsg" class="msg err"></div>
+  </div>
+</div>
+
+<!-- SEM PERMISSÃO -->
+<div id="vDenied" class="center hidden">
+  <div class="card login">
+    <img src="assets/assets/images/logo.png" alt="VICTORIOUS">
+    <h2>Acesso restrito</h2>
+    <p class="mut">Esta conta não é de administrador. Peça a um administrador para liberar seu acesso.</p>
+    <button class="btn ghost" data-logout>Sair</button>
+  </div>
+</div>
+
+<!-- PAINEL -->
+<div id="vApp" class="hidden">
+  <header>
+    <img src="assets/assets/images/logo_icon.png" alt="">
+    <div class="t">VICTORIOUS · Painel</div>
+    <div class="sp"></div>
+    <div class="who" id="who"></div>
+    <button class="btn ghost small" data-logout>Sair</button>
+  </header>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b id="sPub">–</b><span>Publicados</span></div>
+      <div class="stat"><b id="sSched">–</b><span>Agendados</span></div>
+      <div class="stat"><b id="sDraft">–</b><span>Rascunhos</span></div>
+      <div class="stat"><b id="sUsers">–</b><span>Usuários</span></div>
+    </div>
+    <div class="bar">
+      <h1>Devocionais</h1>
+      <select id="filter" style="width:auto">
+        <option value="active">Ativos</option>
+        <option value="all">Todos</option>
+        <option value="archived">Arquivados</option>
+      </select>
+      <button class="btn" id="btnNew">+ Novo devocional</button>
+    </div>
+    <div class="card" style="padding:0;overflow:auto">
+      <table>
+        <thead><tr><th></th><th>Data</th><th>Título</th><th>Áudio</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" class="empty hidden">Nenhum devocional ainda. Clique em “+ Novo devocional”.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULÁRIO -->
+<div id="mForm" class="modal hidden">
+  <div class="card">
+    <div class="bar"><h1 id="fTitle">Novo devocional</h1><button class="btn ghost small" id="fClose">Fechar</button></div>
+    <div class="grid3">
+      <div class="f"><label>Data de publicação *</label><input id="fDate" type="date"></div>
+      <div class="f"><label>Dia (opcional, ex.: 12)</label><input id="fDay" type="number" min="1" max="366" placeholder="Automático pela data"></div>
+      <div class="f"><label>Status</label>
+        <select id="fStatus"><option value="published">Publicado</option><option value="draft">Rascunho</option><option value="archived">Arquivado</option></select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="f"><label>Título *</label><input id="fName" placeholder="Ex.: Corra com Propósito"></div>
+      <div class="f"><label>Tema (opcional)</label><input id="fTheme" placeholder="Ex.: Perseverança"></div>
+    </div>
+    <div class="f"><label>Texto resumido do áudio</label><textarea id="fSummary" placeholder="O texto que aparece abaixo do player"></textarea></div>
+    <div class="grid2">
+      <div class="f"><label>Versículo âncora</label><textarea id="fVerse" style="min-height:80px" placeholder="Portanto, visto que estamos rodeados..."></textarea></div>
+      <div class="f"><label>Referência</label><input id="fRef" placeholder="Ex.: Hebreus 12:1"></div>
+    </div>
+    <div class="grid2">
+      <div class="f"><label>Imagem de capa</label>
+        <div class="drop"><img id="fImgPrev" alt=""><div style="flex:1"><input id="fImg" type="file" accept="image/*"><div class="mut">JPG ou PNG, de preferência horizontal.</div><div class="progress"><i id="pImg"></i></div></div></div>
+      </div>
+      <div class="f"><label>Áudio do devocional</label>
+        <div class="drop" style="display:block"><input id="fAudio" type="file" accept="audio/*"><audio id="fAudioPrev" controls class="hidden" style="margin-top:10px"></audio><div class="mut" id="fAudioInfo">MP3 ou M4A.</div><div class="progress"><i id="pAudio"></i></div></div>
+      </div>
+    </div>
+    <div id="fMsg" class="msg err"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn ghost" id="fCancel">Cancelar</button>
+      <button class="btn" id="fSave">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://zgahngozkdjpafmiukyw.supabase.co";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnYWhuZ296a2RqcGFmbWl1a3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTE1MTIsImV4cCI6MjEwNzA4NzUxMn0.flQoe0J3ylpEzyILMLskriF5xcC4gsx3eBhzVhUoeRA";
+const BUCKET = "devotional-media";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { storageKey: "victorious-admin" } });
+
+const $ = (id) => document.getElementById(id);
+const show = (id) => ["vLogin","vDenied","vApp"].forEach(v => $(v).classList.toggle("hidden", v !== id));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => new Date(Date.now() - 3*3600*1000).toISOString().slice(0,10); // horário de Brasília
+const fmtDate = (d) => { const [y,m,dd] = d.split("-"); return `${dd}/${m}/${y}`; };
+const fmtDur = (s) => s ? `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}` : "–";
+
+let all = [], editing = null, newImgUrl = null, newAudio = null;
+
+// ---------- Autenticação ----------
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return show("vLogin");
+  const { data: prof } = await sb.from("profiles").select("name,email,is_admin").eq("id", session.user.id).maybeSingle();
+  if (!prof?.is_admin) return show("vDenied");
+  $("who").textContent = prof.name || prof.email;
+  show("vApp");
+  load();
+}
+$("lGo").onclick = async () => {
+  $("lMsg").textContent = "";
+  $("lGo").disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
+  $("lGo").disabled = false;
+  if (error) { $("lMsg").textContent = /invalid/i.test(error.message) ? "E-mail ou senha incorretos." : /confirm/i.test(error.message) ? "Confirme seu e-mail antes de entrar." : "Não foi possível entrar."; return; }
+  boot();
+};
+$("lPass").addEventListener("keydown", e => { if (e.key === "Enter") $("lGo").click(); });
+document.querySelectorAll("[data-logout]").forEach(b => b.onclick = async () => { await sb.auth.signOut(); show("vLogin"); });
+
+// ---------- Lista ----------
+async function load() {
+  const { data, error } = await sb.from("devotionals").select("*").order("publish_date", { ascending: false });
+  if (error) { alert("Erro ao carregar: " + error.message); return; }
+  all = data;
+  const t = today();
+  $("sPub").textContent = all.filter(d => d.status === "published" && d.publish_date <= t).length;
+  $("sSched").textContent = all.filter(d => d.status === "published" && d.publish_date > t).length;
+  $("sDraft").textContent = all.filter(d => d.status === "draft").length;
+  const { count } = await sb.from("profiles").select("id", { count: "exact", head: true });
+  $("sUsers").textContent = count ?? "–";
+  render();
+}
+function statusPill(d) {
+  if (d.status === "published" && d.publish_date > today()) return '<span class="pill sched">Agendado</span>';
+  return { published: '<span class="pill published">Publicado</span>', draft: '<span class="pill draft">Rascunho</span>', archived: '<span class="pill archived">Arquivado</span>' }[d.status];
+}
+function render() {
+  const f = $("filter").value;
+  const list = all.filter(d => f === "all" ? true : f === "archived" ? d.status === "archived" : d.status !== "archived");
+  $("empty").classList.toggle("hidden", list.length > 0);
+  $("rows").innerHTML = list.map(d => `
+    <tr>
+      <td>${d.image_url ? `<img class="thumb" src="${esc(d.image_url)}" alt="">` : '<div class="thumb"></div>'}</td>
+      <td>${fmtDate(d.publish_date)}<div class="mut">Dia ${d.day_number ?? "auto"}</div></td>
+      <td><b>${esc(d.title)}</b><div class="mut">${esc(d.verse_ref || "")}</div></td>
+      <td>${d.audio_url ? "🎧 " + fmtDur(d.duration_seconds) : '<span class="mut">sem áudio</span>'}</td>
+      <td>${statusPill(d)}</td>
+      <td><div class="row-actions">
+        <button class="btn ghost small" data-edit="${d.id}">Editar</button>
+        ${d.status !== "archived" ? `<button class="btn ghost small" data-arch="${d.id}">Arquivar</button>` : `<button class="btn ghost small" data-unarch="${d.id}">Restaurar</button>`}
+      </div></td>
+    </tr>`).join("");
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openForm(all.find(d => d.id === b.dataset.edit)));
+  document.querySelectorAll("[data-arch]").forEach(b => b.onclick = () => setStatus(b.dataset.arch, "archived"));
+  document.querySelectorAll("[data-unarch]").forEach(b => b.onclick = () => setStatus(b.dataset.unarch, "draft"));
+}
+$("filter").onchange = render;
+async function setStatus(id, status) {
+  if (status === "archived" && !confirm("Arquivar este devocional? Ele some do app, mas pode ser restaurado depois.")) return;
+  const { error } = await sb.from("devotionals").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) return alert("Erro: " + error.message);
+  load();
+}
+
+// ---------- Formulário ----------
+function openForm(d) {
+  editing = d || null; newImgUrl = null; newAudio = null;
+  $("fTitle").textContent = d ? "Editar devocional" : "Novo devocional";
+  $("fDate").value = d?.publish_date || nextFreeDate();
+  $("fDay").value = d?.day_number ?? "";
+  $("fStatus").value = d?.status || "published";
+  $("fName").value = d?.title || "";
+  $("fTheme").value = d?.theme || "";
+  $("fSummary").value = d?.summary || "";
+  $("fVerse").value = d?.verse_text || "";
+  $("fRef").value = d?.verse_ref || "";
+  $("fImg").value = ""; $("fAudio").value = "";
+  $("fImgPrev").src = d?.image_url || "";
+  const a = $("fAudioPrev");
+  if (d?.audio_url) { a.src = d.audio_url; a.classList.remove("hidden"); $("fAudioInfo").textContent = "Áudio atual: " + fmtDur(d.duration_seconds) + ". Escolha outro arquivo para trocar."; }
+  else { a.removeAttribute("src"); a.classList.add("hidden"); $("fAudioInfo").textContent = "MP3 ou M4A."; }
+  $("pImg").style.width = "0"; $("pAudio").style.width = "0";
+  $("fMsg").textContent = "";
+  $("mForm").classList.remove("hidden");
+}
+function nextFreeDate() {
+  const used = new Set(all.map(d => d.publish_date));
+  let d = new Date(today() + "T12:00:00");
+  while (used.has(d.toISOString().slice(0,10))) d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0,10);
+}
+const closeForm = () => $("mForm").classList.add("hidden");
+$("fClose").onclick = closeForm; $("fCancel").onclick = closeForm;
+$("btnNew").onclick = () => openForm(null);
+
+$("fImg").onchange = () => { const f = $("fImg").files[0]; if (f) $("fImgPrev").src = URL.createObjectURL(f); };
+$("fAudio").onchange = () => {
+  const f = $("fAudio").files[0]; if (!f) return;
+  const a = $("fAudioPrev"); a.src = URL.createObjectURL(f); a.classList.remove("hidden");
+  a.onloadedmetadata = () => { newAudio = { file: f, duration: Math.round(a.duration) }; $("fAudioInfo").textContent = `${f.name} · ${fmtDur(a.duration)}`; };
+};
+
+async function upload(file, folder, bar) {
+  const ext = (file.name.split(".").pop() || "bin").toLowerCase();
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  bar.style.width = "30%";
+  const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
+  if (error) { bar.style.width = "0"; throw error; }
+  bar.style.width = "100%";
+  return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+$("fSave").onclick = async () => {
+  const msg = $("fMsg"); msg.className = "msg err"; msg.textContent = "";
+  const title = $("fName").value.trim(), date = $("fDate").value;
+  if (!date) return msg.textContent = "Escolha a data de publicação.";
+  if (!title) return msg.textContent = "Digite o título.";
+  const clash = all.find(d => d.publish_date === date && d.id !== editing?.id);
+  if (clash) return msg.textContent = `Já existe um devocional em ${fmtDate(date)}: “${clash.title}”.`;
+  $("fSave").disabled = true; msg.className = "msg"; msg.textContent = "Salvando...";
+  try {
+    const row = {
+      publish_date: date,
+      day_number: $("fDay").value ? Number($("fDay").value) : null,
+      status: $("fStatus").value,
+      title,
+      theme: $("fTheme").value.trim() || null,
+      summary: $("fSummary").value.trim() || null,
+      verse_text: $("fVerse").value.trim() || null,
+      verse_ref: $("fRef").value.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+    const img = $("fImg").files[0];
+    if (img) { msg.textContent = "Enviando imagem..."; row.image_url = await upload(img, "imagens", $("pImg")); }
+    const aud = $("fAudio").files[0];
+    if (aud) {
+      msg.textContent = "Enviando áudio (pode levar alguns segundos)...";
+      row.audio_url = await upload(aud, "audios", $("pAudio"));
+      row.duration_seconds = newAudio?.duration || null;
+    }
+    const q = editing ? sb.from("devotionals").update(row).eq("id", editing.id) : sb.from("devotionals").insert(row);
+    const { error } = await q;
+    if (error) throw error;
+    msg.className = "msg ok"; msg.textContent = "Salvo!";
+    setTimeout(closeForm, 500);
+    load();
+  } catch (e) {
+    msg.className = "msg err";
+    msg.textContent = "Não foi possível salvar: " + (e.message || e);
+  } finally {
+    $("fSave").disabled = false;
+  }
+};
+
+boot();
+</script>
+</body>
+</html>
