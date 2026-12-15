@@ -27,6 +27,8 @@ jobs:
         run: bash tool/ci_prepare.sh
       - name: Dependências
         run: flutter pub get
+      - name: Ícone do app
+        run: dart run flutter_launcher_icons
       - name: Verificar código
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Versão web (para testar no navegador)
@@ -62,6 +64,8 @@ jobs:
         run: bash tool/ci_prepare.sh
       - name: Dependências
         run: flutter pub get
+      - name: Ícone do app
+        run: dart run flutter_launcher_icons
       - name: APK Android
         run: flutter build apk --release
       - name: Guardar APK
