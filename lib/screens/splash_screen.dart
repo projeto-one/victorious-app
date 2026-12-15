@@ -37,12 +37,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               scale: Tween(begin: 0.92, end: 1.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeOutBack)),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [
-                  const AppLogo(size: 180),
-                  const SizedBox(height: 12),
-                  Text('TRANSCENDE 365',
-                      style: AppTheme.body(12, color: AppColors.accent, weight: FontWeight.w700)
-                          .copyWith(letterSpacing: 3)),
+                children: const [
+                  AppLogo(size: 180),
                 ],
               ),
             ),
