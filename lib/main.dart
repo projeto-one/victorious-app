@@ -1,0 +1,76 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'config.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/main_shell.dart';
+import 'screens/splash_screen.dart';
+import 'theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+  await Supabase.initialize(url: AppConfig.supabaseUrl, anonKey: AppConfig.supabaseAnonKey);
+  runApp(const VictoriousApp());
+}
+
+class VictoriousApp extends StatelessWidget {
+  const VictoriousApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Victorious',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.dark,
+      home: const AuthGate(),
+    );
+  }
+}
+
+/// Mostra a splash por ~2s e depois vai para Login ou para o app,
+/// conforme a pessoa já esteja logada. Reage a login/logout.
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  bool _splashDone = false;
+  late final StreamSubscription<AuthState> _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
+      if (mounted) setState(() {});
+    });
+    Future.delayed(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _splashDone = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = Supabase.instance.client.auth.currentSession;
+    final Widget child;
+    if (!_splashDone) {
+      child = const SplashScreen();
+    } else if (session == null) {
+      child = const LoginScreen();
+    } else {
+      child = MainShell(key: ValueKey(session.user.id));
+    }
+    return AnimatedSwitcher(duration: const Duration(milliseconds: 450), child: child);
+  }
+}
