@@ -1,0 +1,257 @@
+import 'package:flutter/material.dart';
+
+import '../theme.dart';
+
+/// Logo VICTORIOUS. Usa assets/images/logo.png quando existir; senão desenha um provisório.
+class AppLogo extends StatelessWidget {
+  final double size;
+  final bool showName;
+  const AppLogo({super.key, this.size = 120, this.showName = true});
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      showName ? 'assets/images/logo.png' : 'assets/images/logo_icon.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => _FallbackLogo(size: size, showName: showName),
+    );
+  }
+}
+
+class _FallbackLogo extends StatelessWidget {
+  final double size;
+  final bool showName;
+  const _FallbackLogo({required this.size, required this.showName});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ShaderMask(
+            shaderCallback: (r) => const LinearGradient(
+              colors: [AppColors.primary, AppColors.purple],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ).createShader(r),
+            child: Icon(Icons.bolt_rounded, size: size * (showName ? 0.55 : 0.9), color: Colors.white),
+          ),
+          if (showName)
+            Text('VICTORIOUS',
+                style: AppTheme.heading(size * 0.13, weight: FontWeight.w300).copyWith(letterSpacing: 2)),
+        ],
+      ),
+    );
+  }
+}
+
+class GradientButton extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+  final bool loading;
+  final double height;
+  const GradientButton({super.key, required this.label, this.onPressed, this.loading = false, this.height = 52});
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null && !loading;
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: enabled || loading ? 1 : 0.6,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          gradient: enabled || loading ? AppColors.gradient : null,
+          color: enabled || loading ? null : const Color(0xFF3A3A55),
+          borderRadius: BorderRadius.circular(height / 2),
+          boxShadow: enabled
+              ? [BoxShadow(color: AppColors.purple.withOpacity(0.35), blurRadius: 20, offset: const Offset(0, 6))]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(height / 2),
+            onTap: enabled ? onPressed : null,
+            child: Center(
+              child: loading
+                  ? const SizedBox(
+                      width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+                  : Text(label, style: AppTheme.heading(16, weight: FontWeight.w700)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AppTextField extends StatefulWidget {
+  final TextEditingController controller;
+  final String hint;
+  final IconData icon;
+  final bool obscure;
+  final TextInputType? keyboardType;
+  final String? Function(String?)? validator;
+  final TextInputAction? action;
+  final Widget? prefix;
+  final Iterable<String>? autofill;
+
+  const AppTextField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.icon,
+    this.obscure = false,
+    this.keyboardType,
+    this.validator,
+    this.action,
+    this.prefix,
+    this.autofill,
+  });
+
+  @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  late bool _hidden = widget.obscure;
+
+  @override
+  Widget build(BuildContext context) {
+    OutlineInputBorder border(Color c) =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c));
+    return TextFormField(
+      controller: widget.controller,
+      obscureText: _hidden,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.action,
+      validator: widget.validator,
+      autofillHints: widget.autofill,
+      style: AppTheme.body(15, color: Colors.white),
+      cursorColor: AppColors.primary,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: AppColors.surface,
+        hintText: widget.hint,
+        hintStyle: AppTheme.body(15),
+        prefixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(width: 14),
+            Icon(widget.icon, color: AppColors.textSecondary, size: 20),
+            if (widget.prefix != null) ...[const SizedBox(width: 8), widget.prefix!],
+            const SizedBox(width: 10),
+          ],
+        ),
+        suffixIcon: widget.obscure
+            ? IconButton(
+                icon: Icon(_hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                    color: AppColors.textSecondary, size: 20),
+                onPressed: () => setState(() => _hidden = !_hidden),
+              )
+            : null,
+        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+        enabledBorder: border(AppColors.border),
+        focusedBorder: border(AppColors.primary),
+        errorBorder: border(AppColors.danger),
+        focusedErrorBorder: border(AppColors.danger),
+        errorStyle: AppTheme.body(12, color: AppColors.danger),
+      ),
+    );
+  }
+}
+
+/// Caixa padrão dos cards (fundo escuro, borda sutil, cantos de 20).
+class CardBox extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  final VoidCallback? onTap;
+  final Color? borderColor;
+  const CardBox({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.borderColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: borderColor ?? AppColors.border),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class SectionTitle extends StatelessWidget {
+  final String text;
+  const SectionTitle(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(text.toUpperCase(), style: AppTheme.heading(16, weight: FontWeight.w800)),
+      );
+}
+
+class IconBadge extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final double size;
+  const IconBadge(this.icon, {super.key, this.color = AppColors.violet, this.size = 40});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: color.withOpacity(0.16), borderRadius: BorderRadius.circular(12)),
+        child: Icon(icon, color: color, size: size * 0.5),
+      );
+}
+
+/// Imagem da rede com fundo de reserva (gradiente) enquanto carrega ou se faltar.
+class NetImage extends StatelessWidget {
+  final String? url;
+  final BoxFit fit;
+  const NetImage(this.url, {super.key, this.fit = BoxFit.cover});
+
+  @override
+  Widget build(BuildContext context) {
+    const fallback = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF2B2550), Color(0xFF151530)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
+    );
+    if (url == null || url!.isEmpty) return fallback;
+    return Image.network(
+      url!,
+      fit: fit,
+      errorBuilder: (_, __, ___) => fallback,
+      loadingBuilder: (c, child, p) => p == null ? child : fallback,
+    );
+  }
+}
+
+void showMessage(BuildContext context, String text, {bool error = false}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(text),
+      backgroundColor: error ? const Color(0xFF5A1F2B) : AppColors.surfaceAlt,
+    ));
+}
