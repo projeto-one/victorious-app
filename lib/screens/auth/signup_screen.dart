@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/repository.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/password_rules.dart';
 import 'legal_screen.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -115,12 +116,13 @@ class _SignupScreenState extends State<SignupScreen> {
                     const SizedBox(height: 12),
                     AppTextField(
                       controller: _password,
-                      hint: 'Senha (mínimo 6 caracteres)',
+                      hint: 'Senha',
                       icon: Icons.lock_outline,
                       obscure: true,
                       action: TextInputAction.next,
-                      validator: (v) => (v == null || v.length < 6) ? 'Mínimo de 6 caracteres' : null,
+                      validator: PasswordRules.validate,
                     ),
+                    PasswordChecklist(controller: _password),
                     const SizedBox(height: 12),
                     AppTextField(
                       controller: _confirm,
