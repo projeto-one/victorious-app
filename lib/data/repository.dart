@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config.dart';
@@ -14,6 +15,19 @@ class Repo {
   String? get uid => _db.auth.currentUser?.id;
 
   // ---------- Auth ----------
+  /// Endereço para onde o Google devolve a pessoa no celular (abre o app).
+  static const mobileRedirect = 'com.victorious.app://login-callback';
+
+  /// Login com Google: abre a tela do Google e volta logado.
+  Future<void> signInWithGoogle() async {
+    await _db.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: kIsWeb ? '${AppConfig.webBaseUrl}/' : mobileRedirect,
+      authScreenLaunchMode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
+      queryParams: const {'prompt': 'select_account'},
+    );
+  }
+
   Future<void> signIn(String email, String password) async {
     await _db.auth.signInWithPassword(email: email.trim(), password: password);
   }
