@@ -18,6 +18,21 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
   bool _loading = false;
   String? _error;
+  bool _googleLoading = false;
+
+  Future<void> _google() async {
+    setState(() {
+      _googleLoading = true;
+      _error = null;
+    });
+    try {
+      await Repo.I.signInWithGoogle();
+    } catch (e) {
+      setState(() => _error = friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _googleLoading = false);
+    }
+  }
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
@@ -81,6 +96,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 12),
                       GradientButton(label: 'Entrar', loading: _loading, onPressed: _submit),
+                      const SizedBox(height: 20),
+                      const OrDivider(),
+                      const SizedBox(height: 20),
+                      GoogleButton(loading: _googleLoading, onPressed: _google),
                       if (_error != null) ...[
                         const SizedBox(height: 14),
                         Text(_error!, textAlign: TextAlign.center, style: AppTheme.body(13, color: AppColors.danger)),

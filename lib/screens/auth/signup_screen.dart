@@ -22,6 +22,21 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _terms = false;
   bool _loading = false;
   String? _error;
+  bool _googleLoading = false;
+
+  Future<void> _google() async {
+    setState(() {
+      _googleLoading = true;
+      _error = null;
+    });
+    try {
+      await Repo.I.signInWithGoogle();
+    } catch (e) {
+      setState(() => _error = friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _googleLoading = false);
+    }
+  }
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
@@ -159,6 +174,13 @@ class _SignupScreenState extends State<SignupScreen> {
                     const SizedBox(height: 16),
                     // só fica clicável com os termos aceitos
                     GradientButton(label: 'Cadastrar', loading: _loading, onPressed: _terms ? _submit : null),
+                    const SizedBox(height: 20),
+                    const OrDivider(),
+                    const SizedBox(height: 20),
+                    GoogleButton(
+                        label: 'Cadastrar com Google',
+                        loading: _googleLoading,
+                        onPressed: _terms ? _google : null),
                     if (_error != null) ...[
                       const SizedBox(height: 14),
                       Text(_error!, textAlign: TextAlign.center, style: AppTheme.body(13, color: AppColors.danger)),
