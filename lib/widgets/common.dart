@@ -255,3 +255,56 @@ void showMessage(BuildContext context, String text, {bool error = false}) {
       backgroundColor: error ? const Color(0xFF5A1F2B) : AppColors.surfaceAlt,
     ));
 }
+
+
+/// Botão "Continuar com Google".
+class GoogleButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final bool loading;
+  final String label;
+  const GoogleButton({super.key, this.onPressed, this.loading = false, this.label = 'Continuar com Google'});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 52,
+      child: OutlinedButton(
+        onPressed: loading ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: const Color(0xFF1F1F1F),
+          side: BorderSide.none,
+          shape: const StadiumBorder(),
+        ),
+        child: loading
+            ? const SizedBox(
+                width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Color(0xFF4285F4)))
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('G',
+                      style: AppTheme.heading(20, weight: FontWeight.w800, color: const Color(0xFF4285F4))),
+                  const SizedBox(width: 12),
+                  Text(label, style: AppTheme.body(15, weight: FontWeight.w600, color: const Color(0xFF1F1F1F))),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// Linha "ou" entre as opções de login.
+class OrDivider extends StatelessWidget {
+  const OrDivider({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      const Expanded(child: Divider(color: AppColors.border)),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Text('ou', style: AppTheme.body(13, color: AppColors.textSecondary)),
+      ),
+      const Expanded(child: Divider(color: AppColors.border)),
+    ]);
+  }
+}
