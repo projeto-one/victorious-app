@@ -16,3 +16,23 @@ def place(size, frac, bg):
 place(1024, 0.66, (10, 10, 26, 255)).convert("RGB").save("assets/icon/icon.png")
 place(1024, 0.50, (0, 0, 0, 0)).save("assets/icon/icon_foreground.png")
 print("Ícones gerados.")
+
+# Versões da logo para o tema claro: as partes brancas viram azul-marinho escuro.
+import colorsys
+def darken_white(src, dst):
+    im = Image.open(src).convert("RGBA")
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+            if s < 0.25 and l > 0.45:  # branco/cinza claro
+                k = (l - 0.45) / 0.55
+                px[x, y] = (int(20 + (1 - k) * 60), int(20 + (1 - k) * 60), int(43 + (1 - k) * 60), a)
+    im.save(dst)
+
+darken_white("assets/images/logo.png", "assets/images/logo_dark.png")
+darken_white("assets/images/logo_icon.png", "assets/images/logo_icon_dark.png")
+print("Logos do tema claro geradas.")
