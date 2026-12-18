@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/app_data.dart';
@@ -90,6 +92,20 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
     _player.dispose();
     AppData.I.refresh();
     super.dispose();
+  }
+
+  static bool _askedNotification = false;
+
+  /// No Android 13+, o player da tela de bloqueio precisa da permissão de notificações.
+  Future<void> _play() async {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android && !_askedNotification) {
+      _askedNotification = true;
+      try {
+        final st = await Permission.notification.status;
+        if (!st.isGranted && !st.isPermanentlyDenied) await Permission.notification.request();
+      } catch (_) {}
+    }
+    await _player.play();
   }
 
   String _fmt(Duration x) =>
@@ -260,7 +276,7 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                   child: GestureDetector(
                     onTap: !hasAudio || !_ready
                         ? null
-                        : () => playing ? _player.pause() : _player.play(),
+                        : () => playing ? _player.pause() : _play(),
                     child: Container(
                       width: 72,
                       height: 72,
