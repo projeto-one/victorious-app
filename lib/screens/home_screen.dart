@@ -81,7 +81,7 @@ class _Header extends StatelessWidget {
                 backgroundColor: AppColors.surfaceAlt,
                 backgroundImage: (profile?.avatarUrl ?? '').isNotEmpty ? NetworkImage(profile!.avatarUrl!) : null,
                 child: (profile?.avatarUrl ?? '').isEmpty
-                    ? const Icon(Icons.person, color: AppColors.textSecondary)
+                    ? Icon(Icons.person, color: AppColors.textSecondary)
                     : null,
               ),
             ),
@@ -177,7 +177,7 @@ class _TodayCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(d.title, style: AppTheme.heading(22)),
+                          Text(d.title, style: AppTheme.heading(22, color: Colors.white)),
                           if ((d.verseText ?? '').isNotEmpty) ...[
                             const SizedBox(height: 6),
                             Text.rich(
@@ -396,7 +396,7 @@ class _ConsistencyCard extends StatelessWidget {
               final isToday = i == todayIdx;
               return Column(
                 children: [
-                  Text(labels[i], style: AppTheme.body(11, color: isToday ? Colors.white : AppColors.textSecondary)),
+                  Text(labels[i], style: AppTheme.body(11, color: isToday ? AppColors.textPrimary : AppColors.textSecondary)),
                   const SizedBox(height: 8),
                   Container(
                     width: 32,
@@ -409,7 +409,7 @@ class _ConsistencyCard extends StatelessWidget {
                     ),
                     child: done
                         ? const Icon(Icons.check_rounded, color: Colors.white, size: 18)
-                        : const Icon(Icons.circle, color: AppColors.border, size: 6),
+                        : Icon(Icons.circle, color: AppColors.border, size: 6),
                   ),
                 ],
               );

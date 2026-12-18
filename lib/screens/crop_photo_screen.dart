@@ -26,7 +26,8 @@ class _CropPhotoScreenState extends State<CropPhotoScreen> {
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
-        title: Text('Ajustar foto', style: AppTheme.heading(18)),
+        title: Text('Ajustar foto', style: AppTheme.heading(18, color: Colors.white)),
+        foregroundColor: Colors.white,
       ),
       body: SafeArea(
         child: Column(

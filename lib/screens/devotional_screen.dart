@@ -160,7 +160,7 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                       ),
                       _RoundButton(
                         icon: fav ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                        color: fav ? AppColors.accent : Colors.white,
+                        color: fav ? AppColors.accent : AppColors.textPrimary,
                         onTap: () => AppData.I.toggleFavorite(d.id).catchError((e) {
                           showMessage(context, friendlyError(e), error: true);
                         }),
@@ -204,7 +204,7 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                                   style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
                                 ),
                             ]),
-                            style: AppTheme.body(15, color: const Color(0xFFE2E2EE)),
+                            style: AppTheme.body(15, color: AppColors.textPrimary),
                           ),
                         ),
                       ],
@@ -213,7 +213,7 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                 ),
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                  decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+                  decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
                   child: done
                       ? Container(
                           height: 52,
@@ -331,8 +331,8 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
 class _RoundButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  final Color color;
-  const _RoundButton({required this.icon, required this.onTap, this.color = Colors.white});
+  final Color? color;
+  const _RoundButton({required this.icon, required this.onTap, this.color});
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -346,7 +346,7 @@ class _RoundButton extends StatelessWidget {
             color: AppColors.surface,
             border: Border.all(color: AppColors.border),
           ),
-          child: Icon(icon, color: color, size: 22),
+          child: Icon(icon, color: color ?? AppColors.textPrimary, size: 22),
         ),
       );
 }

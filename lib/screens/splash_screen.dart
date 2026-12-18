@@ -23,11 +23,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: RadialGradient(
             center: Alignment(0, -0.2),
             radius: 0.9,
-            colors: [Color(0xFF231C4A), AppColors.background],
+            colors: [AppColors.isDark ? const Color(0xFF231C4A) : const Color(0xFFE3E1FA), AppColors.background],
           ),
         ),
         child: Center(

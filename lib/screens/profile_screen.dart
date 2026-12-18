@@ -43,6 +43,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _chooseTheme() async {
+    final current = ThemeController.I.value;
+    final picked = await showModalBottomSheet<ThemeMode>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Tema do app', style: AppTheme.heading(18)),
+              const SizedBox(height: 8),
+              for (final (mode, icon, hint) in [
+                (ThemeMode.system, Icons.brightness_auto_rounded, 'Segue o tema do celular'),
+                (ThemeMode.light, Icons.light_mode_rounded, 'Fundo claro'),
+                (ThemeMode.dark, Icons.dark_mode_rounded, 'Fundo escuro'),
+              ])
+                ListTile(
+                  leading: Icon(icon, color: mode == current ? AppColors.primary : AppColors.textSecondary),
+                  title: Text(ThemeController.label(mode), style: AppTheme.body(15, color: AppColors.textPrimary)),
+                  subtitle: Text(hint, style: AppTheme.body(12)),
+                  trailing: mode == current ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                  onTap: () => Navigator.pop(ctx, mode),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null) {
+      await ThemeController.I.set(picked);
+      if (mounted) setState(() {});
+    }
+  }
+
   Future<void> _editName() async {
     final c = TextEditingController(text: AppData.I.profile?.name ?? '');
     final name = await showDialog<String>(
@@ -50,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (_) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: Text('Seu nome', style: AppTheme.heading(18)),
-        content: TextField(controller: c, autofocus: true, style: const TextStyle(color: Colors.white)),
+        content: TextField(controller: c, autofocus: true, style: TextStyle(color: AppColors.textPrimary)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
           TextButton(onPressed: () => Navigator.pop(context, c.text), child: const Text('Salvar')),
@@ -127,7 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: _uploading
                               ? const CircularProgressIndicator()
                               : avatar.isEmpty
-                                  ? const Icon(Icons.person, size: 48, color: AppColors.textSecondary)
+                                  ? Icon(Icons.person, size: 48, color: AppColors.textSecondary)
                                   : null,
                         ),
                       ),
@@ -158,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Text(p?.name ?? '—', style: AppTheme.heading(22)),
                       const SizedBox(width: 6),
-                      const Icon(Icons.edit_rounded, size: 16, color: AppColors.textSecondary),
+                      Icon(Icons.edit_rounded, size: 16, color: AppColors.textSecondary),
                     ],
                   ),
                 ),
@@ -180,6 +217,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
+                    _Item(
+                      icon: Icons.dark_mode_outlined,
+                      label: 'Tema: ${ThemeController.label(ThemeController.I.value)}',
+                      onTap: _chooseTheme,
+                    ),
+                    const Divider(height: 1),
                     _Item(icon: Icons.info_outline_rounded, label: 'Sobre o app', onTap: () => _about(context)),
                     const Divider(height: 1),
                     _Item(
@@ -251,8 +294,8 @@ class _Item extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
         leading: Icon(icon, color: AppColors.textSecondary),
-        title: Text(label, style: AppTheme.body(15, color: Colors.white)),
-        trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+        title: Text(label, style: AppTheme.body(15, color: AppColors.textPrimary)),
+        trailing: Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
         onTap: onTap,
       );
 }
