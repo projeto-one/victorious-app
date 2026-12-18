@@ -10,13 +10,17 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      showName ? 'assets/images/logo.png' : 'assets/images/logo_icon.png',
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => _FallbackLogo(size: size, showName: showName),
-    );
+    final base = showName ? 'assets/images/logo' : 'assets/images/logo_icon';
+    Widget img(String path, Widget Function() onError) => Image.asset(
+          path,
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => onError(),
+        );
+    final normal = img('$base.png', () => _FallbackLogo(size: size, showName: showName));
+    // No tema claro usa a versão com as partes brancas escurecidas.
+    return AppColors.isDark ? normal : img('${base}_dark.png', () => normal);
   }
 }
 
@@ -82,7 +86,7 @@ class GradientButton extends StatelessWidget {
               child: loading
                   ? const SizedBox(
                       width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                  : Text(label, style: AppTheme.heading(16, weight: FontWeight.w700)),
+                  : Text(label, style: AppTheme.heading(16, weight: FontWeight.w700, color: Colors.white)),
             ),
           ),
         ),
@@ -133,7 +137,7 @@ class _AppTextFieldState extends State<AppTextField> {
       textInputAction: widget.action,
       validator: widget.validator,
       autofillHints: widget.autofill,
-      style: AppTheme.body(15, color: Colors.white),
+      style: AppTheme.body(15, color: AppColors.textPrimary),
       cursorColor: AppColors.primary,
       decoration: InputDecoration(
         filled: true,
@@ -299,12 +303,12 @@ class OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(children: [
-      const Expanded(child: Divider(color: AppColors.border)),
+      Expanded(child: Divider(color: AppColors.border)),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Text('ou', style: AppTheme.body(13, color: AppColors.textSecondary)),
       ),
-      const Expanded(child: Divider(color: AppColors.border)),
+      Expanded(child: Divider(color: AppColors.border)),
     ]);
   }
 }

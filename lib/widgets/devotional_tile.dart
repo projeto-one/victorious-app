@@ -43,7 +43,7 @@ class DevotionalTile extends StatelessWidget {
             const SizedBox(width: 8),
             done
                 ? const Icon(Icons.check_circle_rounded, color: AppColors.success)
-                : const Icon(Icons.play_circle_outline_rounded, color: AppColors.textSecondary),
+                : Icon(Icons.play_circle_outline_rounded, color: AppColors.textSecondary),
           ],
         ),
       ),

@@ -47,7 +47,7 @@ class PasswordChecklist extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('A senha precisa ter:', style: AppTheme.body(12, color: Colors.white)),
+              Text('A senha precisa ter:', style: AppTheme.body(12, color: AppColors.textPrimary)),
               const SizedBox(height: 4),
               ...PasswordRules.rules.map((r) {
                 final ok = r.$2(p);
