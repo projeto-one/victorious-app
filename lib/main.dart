@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
@@ -13,6 +14,14 @@ import 'theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+  // Player na tela de bloqueio e na central de notificações.
+  try {
+    await JustAudioBackground.init(
+      androidNotificationChannelId: 'com.victorious.app.audio',
+      androidNotificationChannelName: 'Devocional',
+      androidNotificationOngoing: true,
+    );
+  } catch (_) {}
   await Supabase.initialize(url: AppConfig.supabaseUrl, anonKey: AppConfig.supabaseAnonKey);
   runApp(const VictoriousApp());
 }
