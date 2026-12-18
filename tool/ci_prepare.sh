@@ -43,7 +43,7 @@ p = sys.argv[1]
 s = open(p).read()
 perms = ''.join(
     f'    <uses-permission android:name="android.permission.{x}"/>\n'
-    for x in ['WAKE_LOCK', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK']
+    for x in ['WAKE_LOCK', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK', 'POST_NOTIFICATIONS']
     if f'android.permission.{x}"' not in s)
 i = s.index('<application')
 s = s[:i] + perms + '    ' + s[i:].lstrip()
