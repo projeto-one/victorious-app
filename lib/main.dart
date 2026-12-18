@@ -13,7 +13,7 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+  await ThemeController.I.load();
   // Player na tela de bloqueio e na central de notificações.
   try {
     await JustAudioBackground.init(
@@ -31,11 +31,26 @@ class VictoriousApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Victorious',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
-      home: const AuthGate(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.I,
+      builder: (context, mode, _) => MaterialApp(
+        title: 'Victorious',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: mode,
+        builder: (context, child) {
+          final dark = Theme.of(context).brightness == Brightness.dark;
+          if (dark != AppColors.isDark) {
+            AppColors.isDark = dark;
+            // redesenha todas as telas com as cores novas, sem perder onde a pessoa está
+            WidgetsBinding.instance.addPostFrameCallback((_) => WidgetsBinding.instance.reassembleApplication());
+          }
+          SystemChrome.setSystemUIOverlayStyle(dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark);
+          return child ?? const SizedBox.shrink();
+        },
+        home: const AuthGate(),
+      ),
     );
   }
 }
