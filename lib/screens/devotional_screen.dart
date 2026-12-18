@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/app_data.dart';
@@ -39,7 +40,17 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
     final url = d.audioUrl;
     if (url == null || url.isEmpty) return;
     try {
-      final dur = await _player.setUrl(url);
+      final img = d.imageUrl;
+      final dur = await _player.setAudioSource(AudioSource.uri(
+        Uri.parse(url),
+        tag: MediaItem(
+          id: d.id,
+          title: d.title,
+          artist: 'VICTORIOUS',
+          album: d.verseRef ?? 'Devocional',
+          artUri: (img != null && img.isNotEmpty) ? Uri.parse(img) : null,
+        ),
+      ));
       final saved = await Repo.I.positionFor(d.id);
       if (saved > 5 && (dur == null || saved < dur.inSeconds - 5)) {
         await _player.seek(Duration(seconds: saved));

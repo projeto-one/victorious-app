@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -6,6 +8,7 @@ import '../data/repository.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'auth/legal_screen.dart';
+import 'crop_photo_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -17,14 +20,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _uploading = false;
 
   Future<void> _changePhoto() async {
-    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 800, imageQuality: 85);
-    if (picked == null) return;
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1200, imageQuality: 90);
+    if (picked == null || !mounted) return;
+    final original = await picked.readAsBytes();
+    if (!mounted) return;
+    final bytes = await Navigator.push<Uint8List>(
+      context,
+      MaterialPageRoute(builder: (_) => CropPhotoScreen(image: original)),
+    );
+    if (bytes == null || !mounted) return;
     setState(() => _uploading = true);
     try {
-      final bytes = await picked.readAsBytes();
-      var ext = picked.name.split('.').last.toLowerCase();
-      if (ext == 'jpg') ext = 'jpeg';
-      if (!['jpeg', 'png', 'webp'].contains(ext)) ext = 'jpeg';
+      // PNG começa com 0x89 'P'; o resto tratamos como JPEG
+      final ext = (bytes.length > 1 && bytes[0] == 0x89 && bytes[1] == 0x50) ? 'png' : 'jpeg';
       final url = await Repo.I.uploadAvatar(bytes, ext);
       AppData.I.setAvatar(url);
       if (mounted) showMessage(context, 'Foto atualizada!');
