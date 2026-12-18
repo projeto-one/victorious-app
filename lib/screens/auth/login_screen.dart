@@ -91,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: TextButton(
                           onPressed: () => Navigator.of(context)
                               .push(MaterialPageRoute(builder: (_) => ForgotPasswordScreen(email: _email.text))),
-                          child: Text('Esqueceu sua senha?', style: AppTheme.body(12, color: Colors.white)),
+                          child: Text('Esqueceu sua senha?', style: AppTheme.body(12, color: AppColors.textPrimary)),
                         ),
                       ),
                       const SizedBox(height: 12),

@@ -120,7 +120,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       controller: _phone,
                       hint: '(21) 99999-9999',
                       icon: Icons.phone_outlined,
-                      prefix: Text('🇧🇷 +55', style: AppTheme.body(15, color: Colors.white)),
+                      prefix: Text('🇧🇷 +55', style: AppTheme.body(15, color: AppColors.textPrimary)),
                       keyboardType: TextInputType.phone,
                       action: TextInputAction.next,
                       validator: (v) {
@@ -154,7 +154,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           value: _terms,
                           onChanged: (v) => setState(() => _terms = v ?? false),
                           activeColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.textSecondary),
+                          side: BorderSide(color: AppColors.textSecondary),
                         ),
                         Expanded(
                           child: Wrap(
