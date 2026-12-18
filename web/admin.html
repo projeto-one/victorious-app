@@ -62,6 +62,25 @@
   .stat.click span::after{content:" ›"}
   .modal .card.wide{max-width:1100px}
   .av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--card2);display:block}
+  /* ---- Gravar pelo celular ---- */
+  .rec-modal{align-items:stretch;padding:0}
+  .rec-modal .card{max-width:520px;margin:auto;width:100%;display:flex;flex-direction:column;min-height:min(100vh,760px);border-radius:0}
+  @media(min-width:560px){.rec-modal{padding:30px 16px}.rec-modal .card{border-radius:24px;min-height:auto}}
+  .steps{display:flex;gap:6px;margin:4px 0 18px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps i.on{background:linear-gradient(90deg,var(--pri),var(--pur))}
+  .wstep h2{font-size:22px;margin:0 0 6px}.wstep p.mut{margin:0 0 18px}
+  .recbtn{width:150px;height:150px;border-radius:50%;border:0;margin:18px auto 10px;display:flex;align-items:center;justify-content:center;font-size:54px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pur));box-shadow:0 10px 40px rgba(91,108,255,.35)}
+  .recbtn.on{background:var(--bad);animation:pulse 1.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(248,113,113,.55)}70%{box-shadow:0 0 0 26px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
+  .rectime{text-align:center;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+  .rechint{text-align:center;color:var(--mut);font-size:14px;min-height:20px}
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:3px solid transparent;cursor:pointer;background:var(--card2)}
+  .gal img.sel{border-color:var(--acc)}
+  .wnav{display:flex;gap:10px;margin-top:auto;padding-top:18px}.wnav .btn{flex:1;padding:15px 20px;font-size:16px}
+  .rev{background:var(--card2);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .rev img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--card)}
+  .big-rec{font-size:15px;padding:13px 22px}
+  @media(max-width:720px){header{padding:12px 14px} .wrap{padding:14px} .bar h1{font-size:20px} .stat{min-width:0;flex:1 1 40%}}
 </style>
 </head>
 <body>
@@ -111,14 +130,15 @@
         <option value="all">Todos</option>
         <option value="archived">Arquivados</option>
       </select>
-      <button class="btn" id="btnNew">+ Novo devocional</button>
+      <button class="btn big-rec" id="btnRec">🎙️ Gravar devocional</button>
+      <button class="btn ghost" id="btnNew">+ Formulário completo</button>
     </div>
     <div class="card" style="padding:0;overflow:auto">
       <table>
         <thead><tr><th></th><th>Data</th><th>Título</th><th>Áudio</th><th>Status</th><th></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <div id="empty" class="empty hidden">Nenhum devocional ainda. Clique em “+ Novo devocional”.</div>
+      <div id="empty" class="empty hidden">Nenhum devocional ainda. Toque em “🎙️ Gravar devocional”.</div>
     </div>
   </div>
 </div>
@@ -138,6 +158,57 @@
         <tbody id="uRows"></tbody>
       </table>
       <div id="uEmpty" class="empty hidden">Nenhum usuário encontrado.</div>
+    </div>
+  </div>
+</div>
+
+<!-- GRAVAR PELO CELULAR -->
+<div id="mRec" class="modal rec-modal hidden">
+  <div class="card">
+    <div class="bar" style="margin-bottom:6px"><h1 style="font-size:18px" id="wTitle">Novo devocional</h1><button class="btn ghost small" id="wClose">Fechar</button></div>
+    <div class="steps"><i></i><i></i><i></i><i></i></div>
+
+    <div class="wstep" data-step="1">
+      <h2>1. Grave o áudio</h2>
+      <p class="mut">Toque no botão para começar e toque de novo para parar.</p>
+      <button class="recbtn" id="wRecBtn" aria-label="Gravar">🎙️</button>
+      <div class="rectime" id="wTime">00:00</div>
+      <div class="rechint" id="wHint">Procure um lugar silencioso.</div>
+      <audio id="wPrev" controls class="hidden" style="width:100%;margin-top:14px"></audio>
+      <div style="text-align:center;margin-top:14px">
+        <label class="mut" style="cursor:pointer;text-decoration:underline">ou envie um áudio já gravado<input id="wFile" type="file" accept="audio/*" class="hidden"></label>
+      </div>
+    </div>
+
+    <div class="wstep hidden" data-step="2">
+      <h2>2. Título e versículo</h2>
+      <p class="mut">Só o título é obrigatório.</p>
+      <div class="f"><label>Título *</label><input id="wName" placeholder="Ex.: Corra com propósito"></div>
+      <div class="f"><label>Versículo</label><textarea id="wVerse" style="min-height:90px" placeholder="Digite ou cole o versículo"></textarea></div>
+      <div class="f"><label>Referência</label><input id="wRef" placeholder="Ex.: Hebreus 12:1"></div>
+      <div class="f"><label>Resumo (opcional)</label><textarea id="wSummary" style="min-height:90px" placeholder="Um texto curto que aparece abaixo do player"></textarea></div>
+    </div>
+
+    <div class="wstep hidden" data-step="3">
+      <h2>3. Escolha a imagem</h2>
+      <p class="mut">Já deixamos uma escolhida. Toque em outra para trocar.</p>
+      <div class="gal" id="wGal"></div>
+      <div style="margin-top:14px">
+        <label class="btn ghost" style="width:100%;cursor:pointer">📷 Usar uma foto do celular<input id="wImgFile" type="file" accept="image/*" class="hidden"></label>
+      </div>
+    </div>
+
+    <div class="wstep hidden" data-step="4">
+      <h2>4. Conferir e publicar</h2>
+      <div class="rev"><img id="wRevImg" alt=""><div><b id="wRevTitle"></b><div class="mut" id="wRevRef"></div><div class="mut" id="wRevDur"></div></div></div>
+      <div class="f"><label>Data em que aparece no app</label><input id="wDate" type="date"><div class="mut" id="wDateInfo" style="margin-top:6px"></div></div>
+      <div class="progress"><i id="wBar"></i></div>
+    </div>
+
+    <div id="wMsg" class="msg err"></div>
+    <div class="wnav">
+      <button class="btn ghost" id="wBack">Voltar</button>
+      <button class="btn" id="wNext">Continuar</button>
     </div>
   </div>
 </div>
@@ -179,6 +250,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <script>
 const SUPABASE_URL = "https://zgahngozkdjpafmiukyw.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnYWhuZ296a2RqcGFmbWl1a3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTE1MTIsImV4cCI6MjEwNzA4NzUxMn0.flQoe0J3ylpEzyILMLskriF5xcC4gsx3eBhzVhUoeRA";
@@ -393,6 +465,197 @@ $("cardUsers").onclick = openUsers;
 $("uClose").onclick = () => $("mUsers").classList.add("hidden");
 $("uSearch").oninput = renderUsers;
 $("uCsv").onclick = downloadCsv;
+
+// ---------- Gravar pelo celular (passo a passo) ----------
+// Converte qualquer gravação para MP3, que toca em Android, iPhone e navegador.
+async function toMp3(blob, onProg) {
+  const buf = await blob.arrayBuffer();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  const audio = await new Promise((res, rej) => ctx.decodeAudioData(buf, res, rej));
+  try { ctx.close(); } catch (_) {}
+  const a = audio.getChannelData(0), b = audio.numberOfChannels > 1 ? audio.getChannelData(1) : null;
+  const enc = new lamejs.Mp3Encoder(1, audio.sampleRate, 96);
+  const out = [], n = a.length, block = 1152 * 40;
+  for (let i = 0; i < n; i += block) {
+    const len = Math.min(block, n - i), pcm = new Int16Array(len);
+    for (let j = 0; j < len; j++) {
+      let v = b ? (a[i + j] + b[i + j]) / 2 : a[i + j];
+      v = Math.max(-1, Math.min(1, v));
+      pcm[j] = v < 0 ? v * 0x8000 : v * 0x7fff;
+    }
+    const mp3 = enc.encodeBuffer(pcm);
+    if (mp3.length) out.push(new Uint8Array(mp3));
+    if (onProg) { onProg(i / n); await new Promise(r => setTimeout(r, 0)); }
+  }
+  const end = enc.flush();
+  if (end.length) out.push(new Uint8Array(end));
+  return { file: new File(out, "devocional.mp3", { type: "audio/mpeg" }), duration: Math.round(audio.duration) };
+}
+let rec = null, recChunks = [], recBlob = null, recSecs = 0, recTimer = null, recStream = null, wStep = 1, wImgUrl = null, wImgFile = null;
+const fmtClock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+function pickMime() {
+  if (!window.MediaRecorder) return null;
+  for (const t of ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm"])
+    if (MediaRecorder.isTypeSupported(t)) return t;
+  return "";
+}
+function wSay(t, ok) { const m = $("wMsg"); m.className = "msg " + (ok ? "ok" : "err"); m.textContent = t || ""; }
+function openWizard() {
+  recBlob = null; recSecs = 0; wImgUrl = null; wImgFile = null; wStep = 1;
+  ["wName", "wVerse", "wRef", "wSummary"].forEach(id => $(id).value = "");
+  $("wFile").value = ""; $("wImgFile").value = "";
+  $("wTime").textContent = "00:00"; $("wHint").textContent = "Procure um lugar silencioso.";
+  $("wRecBtn").textContent = "🎙️"; $("wRecBtn").classList.remove("on");
+  $("wPrev").classList.add("hidden"); $("wPrev").removeAttribute("src");
+  $("wBar").style.width = "0"; wSay("");
+  buildGallery();
+  showStep();
+  $("mRec").classList.remove("hidden");
+}
+function closeWizard() {
+  if (rec && rec.state === "recording") { if (!confirm("Parar a gravação e sair?")) return; stopRec(); }
+  if ((recBlob || $("wName").value) && !$("mRec").dataset.done && !confirm("Sair sem publicar? O que foi feito será perdido.")) return;
+  $("mRec").classList.add("hidden"); delete $("mRec").dataset.done;
+}
+function showStep() {
+  document.querySelectorAll(".wstep").forEach(el => el.classList.toggle("hidden", Number(el.dataset.step) !== wStep));
+  document.querySelectorAll(".steps i").forEach((el, i) => el.classList.toggle("on", i < wStep));
+  $("wBack").textContent = wStep === 1 ? "Cancelar" : "Voltar";
+  $("wNext").textContent = wStep === 4 ? "Publicar" : "Continuar";
+  if (wStep === 4) fillReview();
+  wSay("");
+}
+async function startRec() {
+  const mime = pickMime();
+  if (mime === null || !navigator.mediaDevices) return wSay("Este navegador não grava áudio. Use o Chrome (Android) ou o Safari (iPhone), ou envie um áudio já gravado.");
+  try { recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { return wSay("Não consegui usar o microfone. Permita o acesso ao microfone para este site e tente de novo."); }
+  recChunks = [];
+  rec = new MediaRecorder(recStream, mime ? { mimeType: mime, audioBitsPerSecond: 96000 } : undefined);
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => {
+    recBlob = new Blob(recChunks, { type: (rec.mimeType || mime || "audio/webm") });
+    recStream.getTracks().forEach(t => t.stop());
+    const a = $("wPrev"); a.src = URL.createObjectURL(recBlob); a.classList.remove("hidden");
+    $("wHint").textContent = "Ouça para conferir. Para gravar de novo, toque no botão.";
+  };
+  rec.start(1000);
+  recSecs = 0; $("wTime").textContent = "00:00";
+  recTimer = setInterval(() => { recSecs++; $("wTime").textContent = fmtClock(recSecs); }, 1000);
+  $("wRecBtn").textContent = "⏹"; $("wRecBtn").classList.add("on");
+  $("wHint").textContent = "Gravando… toque para parar.";
+  $("wPrev").classList.add("hidden"); wSay("");
+}
+function stopRec() {
+  clearInterval(recTimer);
+  if (rec && rec.state !== "inactive") rec.stop();
+  $("wRecBtn").textContent = "🎙️"; $("wRecBtn").classList.remove("on");
+}
+$("wRecBtn").onclick = () => {
+  if (rec && rec.state === "recording") return stopRec();
+  if (recBlob && !confirm("Gravar de novo? A gravação atual será substituída.")) return;
+  startRec();
+};
+$("wFile").onchange = () => {
+  const f = $("wFile").files[0]; if (!f) return;
+  recBlob = f;
+  const a = $("wPrev"); a.src = URL.createObjectURL(f); a.classList.remove("hidden");
+  a.onloadedmetadata = () => { if (isFinite(a.duration)) { recSecs = Math.round(a.duration); $("wTime").textContent = fmtClock(recSecs); } };
+  $("wHint").textContent = "Áudio escolhido: " + f.name;
+};
+function buildGallery() {
+  // imagens já usadas, da mais antiga sem uso para a mais recente
+  const last = new Map();
+  [...all].sort((a, b) => a.publish_date.localeCompare(b.publish_date)).forEach(d => { if (d.image_url) last.set(d.image_url, d.publish_date); });
+  const imgs = [...last.entries()].sort((a, b) => a[1].localeCompare(b[1])).map(e => e[0]).slice(0, 12);
+  wImgUrl = imgs[0] || null;
+  $("wGal").innerHTML = imgs.length ? imgs.map(u => `<img src="${esc(u)}" data-u="${esc(u)}" class="${u === wImgUrl ? "sel" : ""}" alt="">`).join("") : '<div class="mut" style="grid-column:1/-1">Ainda não há imagens. Use uma foto do celular.</div>';
+  $("wGal").querySelectorAll("img").forEach(img => img.onclick = () => {
+    wImgUrl = img.dataset.u; wImgFile = null; $("wImgFile").value = "";
+    $("wGal").querySelectorAll("img").forEach(i => i.classList.toggle("sel", i === img));
+  });
+}
+$("wImgFile").onchange = () => {
+  const f = $("wImgFile").files[0]; if (!f) return;
+  wImgFile = f; wImgUrl = null;
+  $("wGal").querySelectorAll("img").forEach(i => i.classList.remove("sel"));
+  const prev = document.createElement("img"); prev.src = URL.createObjectURL(f); prev.className = "sel"; prev.alt = "";
+  $("wGal").querySelector(".mut")?.remove();
+  $("wGal").prepend(prev);
+};
+function fillReview() {
+  $("wRevImg").src = wImgFile ? URL.createObjectURL(wImgFile) : (wImgUrl || "");
+  $("wRevTitle").textContent = $("wName").value.trim();
+  $("wRevRef").textContent = $("wRef").value.trim();
+  $("wRevDur").textContent = "Áudio de " + fmtClock(recSecs);
+  if (!$("wDate").value) $("wDate").value = nextFreeDate();
+  updDateInfo();
+}
+function updDateInfo() {
+  const d = $("wDate").value, clash = all.find(x => x.publish_date === d);
+  $("wDateInfo").textContent = clash ? `Atenção: já existe “${clash.title}” nesse dia.` : (d === today() ? "Aparece no app hoje." : `Aparece no app em ${fmtDate(d)}.`);
+  $("wDateInfo").style.color = clash ? "var(--bad)" : "";
+}
+$("wDate").onchange = updDateInfo;
+$("wBack").onclick = () => { if (wStep === 1) return closeWizard(); wStep--; showStep(); };
+$("wNext").onclick = async () => {
+  if (wStep === 1) {
+    if (rec && rec.state === "recording") stopRec();
+    if (!recBlob) return wSay("Grave o áudio (ou envie um arquivo) para continuar.");
+    if (recSecs < 3) return wSay("O áudio ficou muito curto. Grave de novo.");
+  }
+  if (wStep === 2 && !$("wName").value.trim()) return wSay("Digite o título.");
+  if (wStep < 4) { wStep++; return showStep(); }
+  // Publicar
+  const date = $("wDate").value;
+  if (!date) return wSay("Escolha a data.");
+  const clash = all.find(x => x.publish_date === date);
+  if (clash) return wSay(`Já existe um devocional em ${fmtDate(date)}. Escolha outra data.`);
+  $("wNext").disabled = true; $("wBack").disabled = true;
+  try {
+    let audioFile = recBlob, dur = recSecs;
+    const isMp3 = (recBlob.type || "").includes("mpeg") || /\.mp3$/i.test(recBlob.name || "");
+    if (!isMp3 && window.lamejs) {
+      try {
+        wSay("Preparando o áudio… 0%", true);
+        const r = await toMp3(recBlob, (f) => { wSay(`Preparando o áudio… ${Math.round(f * 100)}%`, true); $("wBar").style.width = Math.round(f * 30) + "%"; });
+        audioFile = r.file; if (r.duration) dur = r.duration;
+      } catch (e) { console.warn("Conversão para MP3 falhou, enviando o original", e); }
+    }
+    if (!(audioFile instanceof File)) {
+      const type = (audioFile.type || "audio/webm").split(";")[0];
+      const ext = { "audio/mp4": "m4a", "audio/aac": "aac", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mpeg": "mp3" }[type] || "m4a";
+      audioFile = new File([audioFile], `gravacao.${ext}`, { type });
+    }
+    recSecs = dur;
+    wSay("Enviando o áudio… não feche esta tela.", true);
+    const audio_url = await upload(audioFile, "audios", $("wBar"));
+    let image_url = wImgUrl;
+    if (wImgFile) { wSay("Enviando a imagem…", true); image_url = await upload(wImgFile, "imagens", $("wBar")); }
+    const row = {
+      publish_date: date, day_number: null, status: "published",
+      title: $("wName").value.trim(),
+      verse_text: $("wVerse").value.trim() || null,
+      verse_ref: $("wRef").value.trim() || null,
+      summary: $("wSummary").value.trim() || null,
+      audio_url, image_url, duration_seconds: recSecs || null,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await sb.from("devotionals").insert(row);
+    if (error) throw error;
+    wSay("Publicado! 🎉", true);
+    $("mRec").dataset.done = "1";
+    load();
+    setTimeout(() => { $("mRec").classList.add("hidden"); delete $("mRec").dataset.done; }, 1200);
+  } catch (e) {
+    wSay("Não foi possível publicar: " + (e.message || e));
+  } finally {
+    $("wNext").disabled = false; $("wBack").disabled = false;
+  }
+};
+$("btnRec").onclick = openWizard;
+$("wClose").onclick = closeWizard;
 </script>
 </body>
 </html>
