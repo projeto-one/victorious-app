@@ -20,6 +20,7 @@ Future<void> main() async {
       androidNotificationChannelId: 'com.victorious.app.audio',
       androidNotificationChannelName: 'Devocional',
       androidNotificationOngoing: true,
+      androidNotificationIcon: 'drawable/ic_stat_victorious',
     );
     AppDiag.bgAudio = 'ativo';
   } catch (e) {
