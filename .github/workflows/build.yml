@@ -35,7 +35,7 @@ jobs:
       - name: Verificar código
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Versão web (para testar no navegador)
-        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+        run: flutter build web --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }} --base-href "/${{ github.event.repository.name }}/"
       - name: Publicar versão web
         uses: actions/upload-pages-artifact@v3
         with:
@@ -72,8 +72,16 @@ jobs:
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
           python3 tool/make_icons.py
           dart run flutter_launcher_icons
+      - name: Conferir configuração Android
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          cat "$M"
+          find android/app/src/main -name 'MainActivity.*' -exec cat {} \;
+          grep -q 'com.ryanheise.audioservice.AudioService' "$M" || { echo "::error::AudioService não está no manifesto"; exit 1; }
+          grep -q 'POST_NOTIFICATIONS' "$M" || { echo "::error::Permissão de notificações não está no manifesto"; exit 1; }
+          grep -rq 'AudioServiceActivity' android/app/src/main || { echo "::error::MainActivity não usa AudioServiceActivity"; exit 1; }
       - name: APK Android
-        run: flutter build apk --release
+        run: flutter build apk --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }}
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
