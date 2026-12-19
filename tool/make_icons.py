@@ -36,3 +36,23 @@ def darken_white(src, dst):
 darken_white("assets/images/logo.png", "assets/images/logo_dark.png")
 darken_white("assets/images/logo_icon.png", "assets/images/logo_icon_dark.png")
 print("Logos do tema claro geradas.")
+
+# Ícone pequeno das notificações (Android): silhueta branca do V em fundo transparente.
+# O Android não aceita o ícone colorido/adaptativo do app nesse lugar.
+import os
+res = "android/app/src/main/res"
+if os.path.isdir(res):
+    sil = mark.copy()
+    alpha = sil.split()[3]
+    white = Image.new("RGBA", sil.size, (255, 255, 255, 0))
+    white.putalpha(alpha)
+    for folder, size in [("mdpi", 24), ("hdpi", 36), ("xhdpi", 48), ("xxhdpi", 72), ("xxxhdpi", 96)]:
+        canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        h = int(size * 0.84)
+        w = max(1, int(white.width * h / white.height))
+        m = white.resize((w, h), Image.LANCZOS)
+        canvas.alpha_composite(m, ((size - w) // 2, (size - h) // 2))
+        d = os.path.join(res, f"drawable-{folder}")
+        os.makedirs(d, exist_ok=True)
+        canvas.save(os.path.join(d, "ic_stat_victorious.png"))
+    print("Ícone de notificação gerado.")
