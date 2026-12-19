@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../data/app_data.dart';
 import '../data/repository.dart';
@@ -247,7 +248,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _about(BuildContext context) {
+  Future<void> _about(BuildContext context) async {
+    var version = '';
+    try {
+      final info = await PackageInfo.fromPlatform();
+      version = 'Versão ${info.version} (compilação ${info.buildNumber})';
+    } catch (_) {}
+    if (!context.mounted) return;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -255,7 +262,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: Text('VICTORIOUS', style: AppTheme.heading(18)),
         content: Text(
           'Corpo, alma e espírito. O VICTORIOUS prepara o corredor antes de cada treino com devocionais '
-          'bíblicos diários, para que a corrida também seja um ato de fé.\n\nVersão 1.0',
+          'bíblicos diários, para que a corrida também seja um ato de fé.\n\n$version\n'
+          'Player em segundo plano: ${AppDiag.bgAudio}',
           style: AppTheme.body(14),
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Fechar'))],

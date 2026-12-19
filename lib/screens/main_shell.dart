@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../data/app_data.dart';
 import '../data/repository.dart';
@@ -30,6 +32,16 @@ class _MainShellState extends State<MainShell> {
     AppData.I.reset();
     AppData.I.refresh();
     Repo.I.touchLastSeen();
+    _askNotifications();
+  }
+
+  /// Android 13+: o player da tela de bloqueio precisa da permissão de notificações.
+  Future<void> _askNotifications() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      final st = await Permission.notification.status;
+      if (!st.isGranted && !st.isPermanentlyDenied) await Permission.notification.request();
+    } catch (_) {}
   }
 
   @override
