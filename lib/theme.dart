@@ -4,6 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Cores do app. As cores da marca são fixas; fundo, cartões, bordas e textos
 /// mudam conforme o tema (claro ou escuro).
+/// Informações para diagnóstico, mostradas em Perfil > Sobre o app.
+class AppDiag {
+  static String bgAudio = 'não iniciado';
+}
+
 class AppColors {
   /// Definido pelo app conforme o tema em uso (ver [ThemeController]).
   static bool isDark = true;

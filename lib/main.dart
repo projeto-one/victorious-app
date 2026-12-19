@@ -21,7 +21,10 @@ Future<void> main() async {
       androidNotificationChannelName: 'Devocional',
       androidNotificationOngoing: true,
     );
-  } catch (_) {}
+    AppDiag.bgAudio = 'ativo';
+  } catch (e) {
+    AppDiag.bgAudio = 'erro: $e';
+  }
   await Supabase.initialize(url: AppConfig.supabaseUrl, anonKey: AppConfig.supabaseAnonKey);
   runApp(const VictoriousApp());
 }
