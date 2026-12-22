@@ -73,6 +73,14 @@ for f in $(find android/app/src/main -name 'MainActivity.kt' -o -name 'MainActiv
   fi
 done
 
+# Impede que a versão final apague os ícones do player (play, pausa) usados pela notificação
+mkdir -p android/app/src/main/res/raw
+cat > android/app/src/main/res/raw/keep.xml <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/*" />
+XML
+
 # iOS: nome, identificador e textos de permissão da galeria de fotos
 PLIST=ios/Runner/Info.plist
 if [ -f "$PLIST" ]; then
