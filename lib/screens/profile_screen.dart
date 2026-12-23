@@ -262,8 +262,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: Text('VICTORIOUS', style: AppTheme.heading(18)),
         content: Text(
           'Corpo, alma e espírito. O VICTORIOUS prepara o corredor antes de cada treino com devocionais '
-          'bíblicos diários, para que a corrida também seja um ato de fé.\n\n$version\n'
-          'Player em segundo plano: ${AppDiag.bgAudio}',
+          'bíblicos diários, para que a corrida também seja um ato de fé.\n\n$version',
           style: AppTheme.body(14),
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Fechar'))],
