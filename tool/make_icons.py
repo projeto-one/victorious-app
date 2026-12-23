@@ -43,10 +43,17 @@ def darken_white(src, dst, chumbo=(0x4A, 0x4E, 0x55)):
             px[x, y] = (out[0], out[1], out[2], a)
     im.save(dst)
 
-# Se a versão oficial para fundo claro já estiver no repositório, ela é usada como está.
-for origem, destino in [("assets/images/logo.png", "assets/images/logo_dark.png"),
-                        ("assets/images/logo_icon.png", "assets/images/logo_icon_dark.png")]:
-    if not os.path.exists(destino):
+# Logos oficiais para fundo claro (enviadas pelo Igor): recortadas e reduzidas.
+# Se não existirem, a versão clara é gerada a partir da logo do tema escuro.
+for oficial, origem, destino in [
+        ("assets/images/logo completa victorious ofc escuro.png", "assets/images/logo.png", "assets/images/logo_dark.png"),
+        ("assets/images/logo simples victorious escuro.png", "assets/images/logo_icon.png", "assets/images/logo_icon_dark.png")]:
+    if os.path.exists(oficial):
+        im = Image.open(oficial).convert("RGBA")
+        im = im.crop(im.getbbox())
+        im.thumbnail((600, 600), Image.LANCZOS)
+        im.save(destino)
+    elif not os.path.exists(destino):
         darken_white(origem, destino)
 print("Logos do tema claro geradas.")
 
