@@ -17,20 +17,29 @@ place(1024, 0.66, (10, 10, 26, 255)).convert("RGB").save("assets/icon/icon.png")
 place(1024, 0.50, (0, 0, 0, 0)).save("assets/icon/icon_foreground.png")
 print("Ícones gerados.")
 
-# Versões da logo para o tema claro: as partes brancas viram azul-marinho escuro.
-import colorsys
-def darken_white(src, dst):
+# Versões da logo para o tema claro: o branco vira cinza-chumbo (#4A4E55),
+# mantendo o azul, o degradê entre os dois e o contorno fino.
+def darken_white(src, dst, chumbo=(0x4A, 0x4E, 0x55)):
     im = Image.open(src).convert("RGBA")
     px = im.load()
+    W = (255, 255, 255)
+    B = (87, 101, 254)  # azul da logo
+    d = [B[i] - W[i] for i in range(3)]
+    dd = sum(v * v for v in d)
     for y in range(im.height):
         for x in range(im.width):
             r, g, b, a = px[x, y]
             if a == 0:
                 continue
-            h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-            if s < 0.25 and l > 0.45:  # branco/cinza claro
-                k = (l - 0.45) / 0.55
-                px[x, y] = (int(20 + (1 - k) * 60), int(20 + (1 - k) * 60), int(43 + (1 - k) * 60), a)
+            p = (r, g, b)
+            t = sum((p[i] - W[i]) * d[i] for i in range(3)) / dd
+            t = min(1.0, max(0.0, t))
+            out = []
+            for i in range(3):
+                resto = p[i] - (W[i] + t * d[i])
+                v = chumbo[i] + t * (B[i] - chumbo[i]) + resto
+                out.append(int(min(255, max(0, round(v)))))
+            px[x, y] = (out[0], out[1], out[2], a)
     im.save(dst)
 
 darken_white("assets/images/logo.png", "assets/images/logo_dark.png")
