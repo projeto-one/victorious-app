@@ -1,5 +1,6 @@
 # Gera os ícones do app a partir de assets/images/logo_icon.png (o V do VICTORIOUS).
 from PIL import Image
+import os
 
 src = Image.open("assets/images/logo_icon.png").convert("RGBA")
 bbox = src.split()[3].point(lambda v: 255 if v > 20 else 0).getbbox()
@@ -42,8 +43,11 @@ def darken_white(src, dst, chumbo=(0x4A, 0x4E, 0x55)):
             px[x, y] = (out[0], out[1], out[2], a)
     im.save(dst)
 
-darken_white("assets/images/logo.png", "assets/images/logo_dark.png")
-darken_white("assets/images/logo_icon.png", "assets/images/logo_icon_dark.png")
+# Se a versão oficial para fundo claro já estiver no repositório, ela é usada como está.
+for origem, destino in [("assets/images/logo.png", "assets/images/logo_dark.png"),
+                        ("assets/images/logo_icon.png", "assets/images/logo_icon_dark.png")]:
+    if not os.path.exists(destino):
+        darken_white(origem, destino)
 print("Logos do tema claro geradas.")
 
 # Ícone pequeno das notificações (Android): silhueta branca do V em fundo transparente.
