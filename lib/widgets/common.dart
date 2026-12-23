@@ -277,7 +277,7 @@ class GoogleButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           backgroundColor: Colors.white,
           foregroundColor: const Color(0xFF1F1F1F),
-          side: BorderSide.none,
+          side: AppColors.isDark ? BorderSide.none : const BorderSide(color: Color(0xFFDADCE0), width: 1.4),
           shape: const StadiumBorder(),
         ),
         child: loading
