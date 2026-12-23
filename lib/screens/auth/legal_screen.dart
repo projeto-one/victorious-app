@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../theme.dart';
 
-/// Texto provisório. Precisa ser revisado pelos sócios antes da publicação.
+/// Resumo dos termos e da privacidade, com links para os textos completos no site.
 class LegalScreen extends StatelessWidget {
   const LegalScreen({super.key});
 
@@ -28,11 +29,25 @@ class LegalScreen extends StatelessWidget {
           Text('Política de Privacidade', style: AppTheme.heading(20)),
           const SizedBox(height: 8),
           Text(
-            'Coletamos nome, e-mail, celular e, se você quiser, uma foto de perfil, além do registro '
-            'dos devocionais que você concluiu e favoritou. Usamos esses dados apenas para o funcionamento '
-            'do app e para falar com você sobre o VICTORIOUS. Não vendemos seus dados. Você pode excluir '
-            'sua conta e todos os seus dados a qualquer momento em Perfil > Excluir conta.',
+            'Coletamos seu nome, e-mail, celular (se informado), foto de perfil (se enviada) e o registro '
+            'dos devocionais que você ouviu, concluiu e favoritou. Usamos esses dados para o funcionamento '
+            'do app e para falar com você sobre o VICTORIOUS. Não coletamos sua localização, não usamos '
+            'anúncios nem rastreamento e não vendemos seus dados. Você pode excluir sua conta e seus dados '
+            'a qualquer momento em Perfil > Excluir conta.',
             style: AppTheme.body(14),
+          ),
+          const SizedBox(height: 16),
+          TextButton(
+            onPressed: () => launchUrl(Uri.parse('https://admin.victorious.com.br/privacidade.html'),
+                mode: LaunchMode.externalApplication),
+            child: Text('Ler a política de privacidade completa',
+                style: AppTheme.body(14, color: AppColors.accent, weight: FontWeight.w600)),
+          ),
+          TextButton(
+            onPressed: () => launchUrl(Uri.parse('https://admin.victorious.com.br/termos.html'),
+                mode: LaunchMode.externalApplication),
+            child: Text('Ler os termos de uso completos',
+                style: AppTheme.body(14, color: AppColors.accent, weight: FontWeight.w600)),
           ),
         ],
       ),
