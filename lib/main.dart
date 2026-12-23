@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'audio/audio_controller.dart';
 import 'config.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/main_shell.dart';
@@ -75,6 +76,9 @@ class _AuthGateState extends State<AuthGate> {
   void initState() {
     super.initState();
     _sub = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
+      if (Supabase.instance.client.auth.currentSession == null && AudioController.I.current != null) {
+        AudioController.I.stop();
+      }
       if (mounted) setState(() {});
     });
     Future.delayed(const Duration(milliseconds: 2200), () {
