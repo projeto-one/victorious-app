@@ -55,6 +55,15 @@ class Repo {
   Future<void> signOut() => _db.auth.signOut();
 
   Future<void> deleteAccount() async {
+    // Apaga também a foto de perfil (os arquivos não somem junto com a conta).
+    final id = uid;
+    if (id != null) {
+      try {
+        await _db.storage
+            .from('avatars')
+            .remove(['$id/avatar.png', '$id/avatar.jpeg', '$id/avatar.jpg']);
+      } catch (_) {}
+    }
     await _db.rpc('delete_my_account');
     try {
       await _db.auth.signOut();
