@@ -7,6 +7,7 @@ import '../data/models.dart';
 import '../data/repository.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/devotional_video.dart';
 
 class DevotionalScreen extends StatefulWidget {
   final Devotional devotional;
@@ -200,7 +201,7 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                NetImage(d.imageUrl),
+                DevotionalVideo(seed: d.dayOfYear, playing: playing, fallbackImage: d.imageUrl),
                 Container(color: Colors.black.withOpacity(0.15)),
                 Center(
                   child: GestureDetector(
