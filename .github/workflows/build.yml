@@ -80,8 +80,21 @@ jobs:
           grep -q 'com.ryanheise.audioservice.AudioService' "$M" || { echo "::error::AudioService não está no manifesto"; exit 1; }
           grep -q 'POST_NOTIFICATIONS' "$M" || { echo "::error::Permissão de notificações não está no manifesto"; exit 1; }
           grep -rq 'AudioServiceActivity' android/app/src/main || { echo "::error::MainActivity não usa AudioServiceActivity"; exit 1; }
+      - name: Assinatura Android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python3 tool/android_signing.py
       - name: APK Android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flutter build apk --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }}
+      - name: Conferir assinatura
+        run: keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner|Proprietário|SHA256:" | head -3 || true
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
