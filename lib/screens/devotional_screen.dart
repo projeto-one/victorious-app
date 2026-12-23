@@ -1,12 +1,7 @@
-import 'dart:async';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../audio/audio_controller.dart';
 import '../data/app_data.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
@@ -21,91 +16,22 @@ class DevotionalScreen extends StatefulWidget {
 }
 
 class _DevotionalScreenState extends State<DevotionalScreen> {
-  final _player = AudioPlayer();
-  Duration _position = Duration.zero;
-  Duration _duration = Duration.zero;
-  bool _ready = false;
-  bool _audioError = false;
+  final _audio = AudioController.I;
   bool _completing = false;
-  int _lastSaved = 0;
-  final List<StreamSubscription> _subs = [];
 
   Devotional get d => widget.devotional;
 
   @override
   void initState() {
     super.initState();
-    _setupAudio();
-  }
-
-  Future<void> _setupAudio() async {
-    final url = d.audioUrl;
-    if (url == null || url.isEmpty) return;
-    try {
-      final img = d.imageUrl;
-      final dur = await _player.setAudioSource(AudioSource.uri(
-        Uri.parse(url),
-        tag: MediaItem(
-          id: d.id,
-          title: d.title,
-          artist: 'VICTORIOUS',
-          album: d.verseRef ?? 'Devocional',
-          artUri: (img != null && img.isNotEmpty) ? Uri.parse(img) : null,
-        ),
-      ));
-      final saved = await Repo.I.positionFor(d.id);
-      if (saved > 5 && (dur == null || saved < dur.inSeconds - 5)) {
-        await _player.seek(Duration(seconds: saved));
-      }
-      _subs.add(_player.positionStream.listen((p) {
-        if (!mounted) return;
-        setState(() => _position = p);
-        if ((p.inSeconds - _lastSaved).abs() >= 10) {
-          _lastSaved = p.inSeconds;
-          Repo.I.savePosition(d.id, p.inSeconds).catchError((_) {});
-        }
-      }));
-      _subs.add(_player.durationStream.listen((x) {
-        if (mounted && x != null) setState(() => _duration = x);
-      }));
-      _subs.add(_player.playerStateStream.listen((s) {
-        if (!mounted) return;
-        if (s.processingState == ProcessingState.completed) {
-          _player.pause();
-          _player.seek(Duration.zero);
-        }
-        setState(() {});
-      }));
-      if (mounted) setState(() => _ready = true);
-    } catch (_) {
-      if (mounted) setState(() => _audioError = true);
-    }
+    // Se outro devocional estiver tocando, ele continua até a pessoa dar play neste.
+    if (!_audio.playing || _audio.isCurrent(d)) _audio.load(d);
   }
 
   @override
   void dispose() {
-    final pos = _player.position.inSeconds;
-    if (pos > 0) Repo.I.savePosition(d.id, pos).catchError((_) {});
-    for (final s in _subs) {
-      s.cancel();
-    }
-    _player.dispose();
     AppData.I.refresh();
     super.dispose();
-  }
-
-  static bool _askedNotification = false;
-
-  /// No Android 13+, o player da tela de bloqueio precisa da permissão de notificações.
-  Future<void> _play() async {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android && !_askedNotification) {
-      _askedNotification = true;
-      try {
-        final st = await Permission.notification.status;
-        if (!st.isGranted && !st.isPermanentlyDenied) await Permission.notification.request();
-      } catch (_) {}
-    }
-    await _player.play();
   }
 
   String _fmt(Duration x) =>
@@ -114,7 +40,7 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
   Future<void> _complete() async {
     setState(() => _completing = true);
     try {
-      await _player.pause();
+      if (_audio.isCurrent(d)) await _audio.pause();
       await AppData.I.markCompleted(d.id);
       if (!mounted) return;
       await showDialog(
@@ -156,7 +82,7 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: AppData.I,
+      listenable: Listenable.merge([AppData.I, _audio]),
       builder: (context, _) {
         final fav = AppData.I.favorites.contains(d.id);
         final done = AppData.I.completed.contains(d.id);
@@ -252,10 +178,14 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
   }
 
   Widget _player_() {
-    final playing = _player.playing;
+    final mine = _audio.isCurrent(d);
+    final playing = mine && _audio.playing;
     final hasAudio = (d.audioUrl ?? '').isNotEmpty;
-    final total = _duration.inMilliseconds > 0 ? _duration : Duration(seconds: d.durationSeconds ?? 0);
-    final frac = total.inMilliseconds > 0 ? (_position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0) : 0.0;
+    final isReady = mine ? _audio.ready : true;
+    final audioErr = mine && _audio.error;
+    final pos = mine ? _audio.position : Duration.zero;
+    final total = mine && _audio.duration.inMilliseconds > 0 ? _audio.duration : Duration(seconds: d.durationSeconds ?? 0);
+    final frac = total.inMilliseconds > 0 ? (pos.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0) : 0.0;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -274,9 +204,12 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                 Container(color: Colors.black.withOpacity(0.15)),
                 Center(
                   child: GestureDetector(
-                    onTap: !hasAudio || !_ready
+                    onTap: !hasAudio || !isReady
                         ? null
-                        : () => playing ? _player.pause() : _play(),
+                        : () async {
+                            if (!mine) await _audio.load(d);
+                            await _audio.toggle();
+                          },
                     child: Container(
                       width: 72,
                       height: 72,
@@ -287,9 +220,9 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                       ),
                       child: !hasAudio
                           ? const Icon(Icons.headset_off_rounded, color: Colors.white)
-                          : _audioError
+                          : audioErr
                               ? const Icon(Icons.error_outline, color: Colors.white)
-                              : !_ready
+                              : !isReady
                                   ? const Padding(
                                       padding: EdgeInsets.all(24),
                                       child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
@@ -316,8 +249,8 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                   ),
                   child: Slider(
                     value: frac,
-                    onChanged: _ready
-                        ? (v) => _player.seek(Duration(milliseconds: (v * total.inMilliseconds).round()))
+                    onChanged: mine && isReady
+                        ? (v) => _audio.seek(Duration(milliseconds: (v * total.inMilliseconds).round()))
                         : null,
                   ),
                 ),
@@ -326,8 +259,8 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(_fmt(_position), style: AppTheme.body(12, color: AppColors.accent)),
-                      if (_audioError)
+                      Text(_fmt(pos), style: AppTheme.body(12, color: AppColors.accent)),
+                      if (audioErr)
                         Text('Não foi possível carregar o áudio', style: AppTheme.body(11, color: AppColors.danger))
                       else if (!hasAudio)
                         Text('Devocional sem áudio', style: AppTheme.body(11)),

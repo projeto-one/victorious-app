@@ -5,6 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../data/app_data.dart';
 import '../data/repository.dart';
 import '../theme.dart';
+import '../widgets/mini_player.dart';
 import 'devotionals_list_screen.dart';
 import 'favorites_screen.dart';
 import 'home_screen.dart';
@@ -49,7 +50,11 @@ class _MainShellState extends State<MainShell> {
     const pages = [HomeScreen(), DevotionalsListScreen(), FavoritesScreen(), ProfileScreen()];
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const MiniPlayer(),
+          Container(
         decoration: BoxDecoration(
           color: AppColors.background,
           border: Border(top: BorderSide(color: AppColors.border)),
@@ -70,6 +75,8 @@ class _MainShellState extends State<MainShell> {
             ),
           ),
         ),
+      ),
+        ],
       ),
     );
   }
