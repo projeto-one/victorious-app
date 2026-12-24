@@ -4,7 +4,7 @@ import 'package:video_player/video_player.dart';
 import 'common.dart';
 
 /// Vídeo curto em loop no topo do devocional. Ele só se move enquanto o áudio toca;
-/// parado, mostra o primeiro quadro. Enquanto carrega (ou se falhar), mostra a imagem.
+/// antes do primeiro play (ou se falhar) mostra a imagem do devocional.
 class DevotionalVideo extends StatefulWidget {
   /// Número do devocional (dia do ano), usado para escolher o vídeo.
   final int seed;
@@ -25,24 +25,37 @@ class _DevotionalVideoState extends State<DevotionalVideo> {
   @override
   void initState() {
     super.initState();
+    if (widget.playing) _start();
+  }
+
+  /// Prepara o vídeo só depois que o áudio já começou, para não atrasar o play.
+  Future<void> _start() async {
+    if (_c != null) return;
     final n = (widget.seed.abs() % DevotionalVideo.total) + 1;
     final name = 'assets/videos/v${n.toString().padLeft(2, '0')}.mp4';
     final c = VideoPlayerController.asset(name, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
     _c = c;
-    c.initialize().then((_) async {
+    await Future.delayed(const Duration(milliseconds: 400));
+    try {
+      await c.initialize();
       if (!mounted) return;
       await c.setVolume(0);
       await c.setLooping(true);
       if (widget.playing) await c.play();
       setState(() => _ready = true);
-    }).catchError((_) {});
+    } catch (_) {}
   }
 
   @override
   void didUpdateWidget(covariant DevotionalVideo old) {
     super.didUpdateWidget(old);
+    if (old.playing == widget.playing) return;
     final c = _c;
-    if (c == null || !_ready || old.playing == widget.playing) return;
+    if (c == null) {
+      if (widget.playing) _start();
+      return;
+    }
+    if (!_ready) return;
     widget.playing ? c.play() : c.pause();
   }
 
