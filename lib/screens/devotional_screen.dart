@@ -154,10 +154,8 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     children: [
                       _player_(),
-                      const SizedBox(height: 24),
-                      Text(d.title, style: AppTheme.heading(24)),
                       if ((d.summary ?? '').isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 20),
                         Text(d.summary!, style: AppTheme.body(15)),
                       ],
                       if ((d.verseText ?? '').isNotEmpty) ...[
@@ -240,6 +238,28 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                     duration: const Duration(milliseconds: 300),
                     opacity: (!playing || _controls) ? 1 : 0,
                     child: Container(color: Colors.black.withOpacity(0.15)),
+                  ),
+                ),
+                // Título do devocional sobre o vídeo, no canto superior esquerdo
+                IgnorePointer(
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment(0.3, 0.6),
+                        colors: [Color(0xB3000000), Color(0x00000000)],
+                      ),
+                    ),
+                    alignment: Alignment.topLeft,
+                    padding: const EdgeInsets.fromLTRB(18, 16, 60, 0),
+                    child: Text(
+                      d.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.heading(20, color: Colors.white).copyWith(
+                        shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8)],
+                      ),
+                    ),
                   ),
                 ),
                 Center(
