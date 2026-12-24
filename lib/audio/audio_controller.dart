@@ -107,7 +107,8 @@ class AudioController extends ChangeNotifier {
         if (!st.isGranted && !st.isPermanentlyDenied) await Permission.notification.request();
       } catch (_) {}
     }
-    await _player.play();
+    // play() só termina quando o áudio para; não esperar, para a tela responder na hora.
+    unawaited(_player.play());
   }
 
   Future<void> pause() async {
