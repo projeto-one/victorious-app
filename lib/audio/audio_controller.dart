@@ -71,6 +71,7 @@ class AudioController extends ChangeNotifier {
     notifyListeners();
     try {
       final img = d.imageUrl;
+      final savedF = Repo.I.positionFor(d.id).catchError((_) => 0);
       final dur = await _player.setAudioSource(AudioSource.uri(
         Uri.parse(url),
         tag: MediaItem(
@@ -82,7 +83,7 @@ class AudioController extends ChangeNotifier {
         ),
       ));
       if (dur != null) duration = dur;
-      final saved = await Repo.I.positionFor(d.id);
+      final saved = await savedF;
       if (saved > 5 && (dur == null || saved < dur.inSeconds - 5)) {
         await _player.seek(Duration(seconds: saved));
         position = Duration(seconds: saved);
