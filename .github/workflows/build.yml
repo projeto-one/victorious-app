@@ -100,3 +100,14 @@ jobs:
         with:
           name: victorious-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Pacote para a Play Store (AAB)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: flutter build appbundle --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }}
+      - name: Guardar AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: victorious-playstore-aab
+          path: build/app/outputs/bundle/release/app-release.aab
