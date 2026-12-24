@@ -12,7 +12,7 @@ class DevotionalVideo extends StatefulWidget {
   final String? fallbackImage;
   const DevotionalVideo({super.key, required this.seed, required this.playing, this.fallbackImage});
 
-  static const total = 10;
+  static const total = 6;
 
   @override
   State<DevotionalVideo> createState() => _DevotionalVideoState();
