@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -19,6 +21,8 @@ class DevotionalScreen extends StatefulWidget {
 class _DevotionalScreenState extends State<DevotionalScreen> {
   final _audio = AudioController.I;
   bool _completing = false;
+  bool _controls = true; // botão de play/pausa visível sobre o vídeo
+  Timer? _hideTimer;
 
   Devotional get d => widget.devotional;
 
@@ -27,10 +31,37 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
     super.initState();
     // Se outro devocional estiver tocando, ele continua até a pessoa dar play neste.
     if (!_audio.playing || _audio.isCurrent(d)) _audio.load(d);
+    if (_audio.isCurrent(d) && _audio.playing) _scheduleHide();
+  }
+
+  /// Enquanto toca, o botão some depois de alguns segundos; um toque no vídeo traz de volta.
+  void _scheduleHide() {
+    _hideTimer?.cancel();
+    _hideTimer = Timer(const Duration(milliseconds: 2500), () {
+      if (mounted && _audio.isCurrent(d) && _audio.playing) setState(() => _controls = false);
+    });
+  }
+
+  Future<void> _togglePlay(bool mine) async {
+    if (!mine) await _audio.load(d);
+    await _audio.toggle();
+    if (!mounted) return;
+    setState(() => _controls = true);
+    if (_audio.playing) _scheduleHide();
+  }
+
+  void _onVideoTap(bool mine, bool playing, bool canPlay) {
+    if (playing && !_controls) {
+      setState(() => _controls = true);
+      _scheduleHide();
+    } else if (canPlay) {
+      _togglePlay(mine);
+    }
   }
 
   @override
   void dispose() {
+    _hideTimer?.cancel();
     AppData.I.refresh();
     super.dispose();
   }
@@ -202,15 +233,23 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
               fit: StackFit.expand,
               children: [
                 DevotionalVideo(seed: d.dayOfYear, playing: playing, fallbackImage: d.imageUrl),
-                Container(color: Colors.black.withOpacity(0.15)),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _onVideoTap(mine, playing, hasAudio && isReady),
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 300),
+                    opacity: (!playing || _controls) ? 1 : 0,
+                    child: Container(color: Colors.black.withOpacity(0.15)),
+                  ),
+                ),
                 Center(
-                  child: GestureDetector(
-                    onTap: !hasAudio || !isReady
-                        ? null
-                        : () async {
-                            if (!mine) await _audio.load(d);
-                            await _audio.toggle();
-                          },
+                  child: IgnorePointer(
+                    ignoring: playing && !_controls,
+                    child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 300),
+                    opacity: (!playing || _controls) ? 1 : 0,
+                    child: GestureDetector(
+                    onTap: !hasAudio || !isReady ? null : () => _togglePlay(mine),
                     child: Container(
                       width: 72,
                       height: 72,
@@ -230,6 +269,8 @@ class _DevotionalScreenState extends State<DevotionalScreen> {
                                   : Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                                       color: Colors.white, size: 40),
                     ),
+                  ),
+                  ),
                   ),
                 ),
               ],
