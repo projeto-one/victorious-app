@@ -11,5 +11,5 @@ class AppConfig {
   static const resetPasswordUrl = '$webBaseUrl/nova-senha.html';
 
   /// Link do grupo de WhatsApp da comunidade (plano gratuito).
-  static const communityWhatsappUrl = '';
+  static const communityWhatsappUrl = 'https://chat.whatsapp.com/El3EmkjlPbYBmXujvzRkN3?mode=gi_t';
 }
