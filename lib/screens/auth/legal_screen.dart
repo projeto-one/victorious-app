@@ -38,13 +38,13 @@ class LegalScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           TextButton(
-            onPressed: () => launchUrl(Uri.parse('https://admin.victorious.com.br/privacidade.html'),
+            onPressed: () => launchUrl(Uri.parse('https://victorious.com.br/privacidade.html'),
                 mode: LaunchMode.externalApplication),
             child: Text('Ler a política de privacidade completa',
                 style: AppTheme.body(14, color: AppColors.accent, weight: FontWeight.w600)),
           ),
           TextButton(
-            onPressed: () => launchUrl(Uri.parse('https://admin.victorious.com.br/termos.html'),
+            onPressed: () => launchUrl(Uri.parse('https://victorious.com.br/termos.html'),
                 mode: LaunchMode.externalApplication),
             child: Text('Ler os termos de uso completos',
                 style: AppTheme.body(14, color: AppColors.accent, weight: FontWeight.w600)),
