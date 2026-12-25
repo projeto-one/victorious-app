@@ -105,11 +105,18 @@ class Repo {
   }
 
   // ---------- Devocionais ----------
+  /// Data de hoje no horário de Brasília (UTC-3), no formato do banco (AAAA-MM-DD).
+  static String _hojeBrasilia() =>
+      DateTime.now().toUtc().subtract(const Duration(hours: 3)).toIso8601String().substring(0, 10);
+
   Future<Devotional?> todaysDevotional() async {
-    // O banco só devolve publicados com data <= hoje; o mais recente é o "do dia".
+    // Só publicados com data <= hoje (o filtro também vale para contas de administrador,
+    // que pelo banco enxergariam rascunhos e arquivados). O mais recente é o "do dia".
     final row = await _db
         .from('devotionals')
         .select()
+        .eq('status', 'published')
+        .lte('publish_date', _hojeBrasilia())
         .order('publish_date', ascending: false)
         .limit(1)
         .maybeSingle();
@@ -117,7 +124,12 @@ class Repo {
   }
 
   Future<List<Devotional>> allDevotionals() async {
-    final rows = await _db.from('devotionals').select().order('publish_date', ascending: false);
+    final rows = await _db
+        .from('devotionals')
+        .select()
+        .eq('status', 'published')
+        .lte('publish_date', _hojeBrasilia())
+        .order('publish_date', ascending: false);
     return rows.map<Devotional>((r) => Devotional.fromMap(r)).toList();
   }
 
@@ -162,7 +174,7 @@ class Repo {
         .eq('user_id', uid!)
         .order('created_at', ascending: false);
     return rows
-        .where((r) => r['devotionals'] != null)
+        .where((r) => r['devotionals'] != null && r['devotionals']['status'] == 'published')
         .map<Devotional>((r) => Devotional.fromMap(Map<String, dynamic>.from(r['devotionals'])))
         .toList();
   }
@@ -211,7 +223,7 @@ class Repo {
         .limit(10);
     for (final r in rows) {
       final d = r['devotionals'];
-      if (d == null) continue;
+      if (d == null || d['status'] != 'published') continue;
       final dev = Devotional.fromMap(Map<String, dynamic>.from(d));
       if (done.contains(dev.id)) continue;
       return InProgress(dev, r['position_seconds'] as int);
