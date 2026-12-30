@@ -81,37 +81,8 @@ cat > android/app/src/main/res/raw/keep.xml <<'XML'
     tools:keep="@drawable/*" />
 XML
 
-# iOS: nome, identificador e textos de permissão da galeria de fotos
-PLIST=ios/Runner/Info.plist
-if [ -f "$PLIST" ]; then
-  /usr/bin/env python3 - "$PLIST" <<'PY'
-import sys, re
-p = sys.argv[1]
-s = open(p).read()
-s = re.sub(r'(<key>CFBundleDisplayName</key>\s*<string>)[^<]*', r'\1Victorious', s)
-def add(key, val):
-    global s
-    if key not in s:
-        s = s.replace('<dict>', f'<dict>\n\t<key>{key}</key>\n\t<string>{val}</string>', 1)
-add('NSPhotoLibraryUsageDescription', 'Usamos suas fotos apenas para você escolher a foto de perfil.')
-add('NSCameraUsageDescription', 'Usamos a câmera apenas para você tirar a foto de perfil.')
-if 'UIBackgroundModes' not in s:
-    s = s.replace('<dict>', '<dict>\n\t<key>UIBackgroundModes</key>\n\t<array>\n\t\t<string>audio</string>\n\t</array>', 1)
-if 'CFBundleURLSchemes' not in s:
-    s = s.replace('<dict>', '''<dict>
-\t<key>CFBundleURLTypes</key>
-\t<array>
-\t\t<dict>
-\t\t\t<key>CFBundleURLSchemes</key>
-\t\t\t<array>
-\t\t\t\t<string>com.victorious.app</string>
-\t\t\t</array>
-\t\t</dict>
-\t</array>''', 1)
-open(p, 'w').write(s)
-PY
-  sed -i -E 's/PRODUCT_BUNDLE_IDENTIFIER = com\.victorious\.victorious;/PRODUCT_BUNDLE_IDENTIFIER = com.victorious.app;/' ios/Runner.xcodeproj/project.pbxproj || true
-fi
+# iOS: tudo num script Python que funciona também no Mac (Codemagic)
+python3 tool/ios_prepare.py
 
 # Web: título e cor
 sed -i -E 's#<title>[^<]*</title>#<title>Victorious</title>#' web/index.html || true
