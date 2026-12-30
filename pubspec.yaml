@@ -12,6 +12,7 @@ dependencies:
   supabase_flutter: ^2.8.0
   just_audio: ^0.9.40
   just_audio_background: ^0.0.1-beta.13
+  audio_session: ^0.1.21
   google_fonts: ^6.2.1
   image_picker: ^1.1.2
   crop_your_image: ^1.1.0
