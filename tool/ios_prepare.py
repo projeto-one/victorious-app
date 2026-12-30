@@ -24,6 +24,7 @@ def add(block, key):
         s = s.replace("<dict>", "<dict>\n" + block, 1)
 add("\t<key>NSPhotoLibraryUsageDescription</key>\n\t<string>Usamos suas fotos apenas para você escolher a foto de perfil.</string>", "NSPhotoLibraryUsageDescription")
 add("\t<key>NSCameraUsageDescription</key>\n\t<string>Usamos a câmera apenas para você tirar a foto de perfil.</string>", "NSCameraUsageDescription")
+add("\t<key>NSMicrophoneUsageDescription</key>\n\t<string>O VICTORIOUS não grava áudio. A permissão só é pedida pelo componente de câmera da foto de perfil.</string>", "NSMicrophoneUsageDescription")
 add("\t<key>UIBackgroundModes</key>\n\t<array>\n\t\t<string>audio</string>\n\t</array>", "UIBackgroundModes")
 add("\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>", "ITSAppUsesNonExemptEncryption")
 add("""\t<key>CFBundleURLTypes</key>
