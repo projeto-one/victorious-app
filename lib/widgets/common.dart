@@ -297,6 +297,44 @@ class GoogleButton extends StatelessWidget {
   }
 }
 
+/// Botão "Continuar com Apple" (só no iPhone), no padrão visual da Apple.
+class AppleButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final bool loading;
+  final String label;
+  const AppleButton({super.key, this.onPressed, this.loading = false, this.label = 'Continuar com Apple'});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = AppColors.isDark;
+    final bg = dark ? Colors.white : Colors.black;
+    final fg = dark ? Colors.black : Colors.white;
+    return SizedBox(
+      height: 52,
+      child: ElevatedButton(
+        onPressed: loading ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: bg,
+          foregroundColor: fg,
+          disabledBackgroundColor: bg.withValues(alpha: 0.5),
+          elevation: 0,
+          shape: const StadiumBorder(),
+        ),
+        child: loading
+            ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: fg))
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.apple, size: 24, color: fg),
+                  const SizedBox(width: 10),
+                  Text(label, style: AppTheme.body(15, weight: FontWeight.w600, color: fg)),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
 /// Linha "ou" entre as opções de login.
 class OrDivider extends StatelessWidget {
   const OrDivider({super.key});
