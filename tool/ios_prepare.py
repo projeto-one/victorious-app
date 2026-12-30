@@ -60,12 +60,15 @@ p = re.sub(r'TARGETED_DEVICE_FAMILY = "?[\d,]+"?;', 'TARGETED_DEVICE_FAMILY = 1;
 if "CODE_SIGN_ENTITLEMENTS" not in p:
     p = p.replace(f'PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE};',
                   f'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;\n\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = {BUNDLE};')
-p = re.sub(r'IPHONEOS_DEPLOYMENT_TARGET = [\d.]+;', 'IPHONEOS_DEPLOYMENT_TARGET = 13.0;', p)
 open(pbx, "w").write(p)
 
+# Versão mínima do iOS: a mesma que o Flutter definiu ao criar o projeto (nunca menor).
+alvos = [float(v) for v in re.findall(r'IPHONEOS_DEPLOYMENT_TARGET = ([\d.]+);', p)]
+minimo = max(alvos) if alvos else 13.0
 pod = "ios/Podfile"
 if os.path.exists(pod):
     t = open(pod).read()
-    t = re.sub(r"^#?\s*platform :ios, '[\d.]+'", "platform :ios, '13.0'", t, flags=re.M)
+    t = re.sub(r"^#?\s*platform :ios, '[\d.]+'", f"platform :ios, '{minimo:.1f}'", t, flags=re.M)
     open(pod, "w").write(t)
+print("iOS mínimo:", minimo)
 print("iOS preparado:", BUNDLE)
