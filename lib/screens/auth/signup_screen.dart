@@ -23,6 +23,22 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _loading = false;
   String? _error;
   bool _googleLoading = false;
+  bool _appleLoading = false;
+
+  Future<void> _apple() async {
+    setState(() {
+      _appleLoading = true;
+      _error = null;
+    });
+    try {
+      await Repo.I.signInWithApple();
+      if (mounted && Repo.I.uid != null) Navigator.of(context).popUntil((r) => r.isFirst);
+    } catch (e) {
+      setState(() => _error = friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _appleLoading = false);
+    }
+  }
 
   Future<void> _google() async {
     setState(() {
@@ -177,6 +193,11 @@ class _SignupScreenState extends State<SignupScreen> {
                     const SizedBox(height: 20),
                     const OrDivider(),
                     const SizedBox(height: 20),
+                    if (Repo.appleDisponivel) ...[
+                      AppleButton(
+                          label: 'Cadastrar com Apple', loading: _appleLoading, onPressed: _terms ? _apple : null),
+                      const SizedBox(height: 12),
+                    ],
                     GoogleButton(
                         label: 'Cadastrar com Google',
                         loading: _googleLoading,
