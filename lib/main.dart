@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -27,6 +28,12 @@ Future<void> main() async {
   } catch (e) {
     AppDiag.bgAudio = 'erro: $e';
   }
+  // iPhone: sem isto o iOS trata o app como "som ambiente", que para ao bloquear a tela
+  // e não mostra o player na tela de bloqueio.
+  try {
+    final session = await AudioSession.instance;
+    await session.configure(const AudioSessionConfiguration.speech());
+  } catch (_) {}
   await Supabase.initialize(url: AppConfig.supabaseUrl, anonKey: AppConfig.supabaseAnonKey);
   runApp(const VictoriousApp());
 }
