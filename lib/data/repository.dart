@@ -1,6 +1,10 @@
+import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config.dart';
@@ -26,6 +30,38 @@ class Repo {
       authScreenLaunchMode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
       queryParams: const {'prompt': 'select_account'},
     );
+  }
+
+  /// "Entrar com Apple" só aparece no iPhone (é exigência da Apple quando há login com Google).
+  static bool get appleDisponivel => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Login com Apple nativo do iPhone: a Apple devolve um token que o Supabase valida.
+  /// Retorna false se a pessoa cancelou.
+  Future<bool> signInWithApple() async {
+    final rawNonce = List.generate(32, (_) => Random.secure().nextInt(256)).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    final hashed = sha256.convert(utf8.encode(rawNonce)).toString();
+    final AuthorizationCredentialAppleID cred;
+    try {
+      cred = await SignInWithApple.getAppleIDCredential(
+        scopes: [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
+        nonce: hashed,
+      );
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) return false;
+      rethrow;
+    }
+    final token = cred.identityToken;
+    if (token == null) throw AuthException('A Apple não devolveu o login. Tente de novo.');
+    await _db.auth.signInWithIdToken(provider: OAuthProvider.apple, idToken: token, nonce: rawNonce);
+    // A Apple só envia o nome na primeira vez: guarda no perfil se ele ainda estiver vazio.
+    final nome = [cred.givenName, cred.familyName].where((p) => (p ?? '').trim().isNotEmpty).join(' ').trim();
+    if (nome.isNotEmpty) {
+      try {
+        final p = await _db.from('profiles').select('name').eq('id', uid!).maybeSingle();
+        if ((p?['name'] as String? ?? '').trim().isEmpty) await updateProfile(name: nome);
+      } catch (_) {}
+    }
+    return true;
   }
 
   Future<void> signIn(String email, String password) async {
