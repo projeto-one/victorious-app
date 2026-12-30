@@ -1,0 +1,19 @@
+name: Manter Supabase ativo
+
+# O plano gratuito do Supabase pausa o projeto depois de 7 dias sem uso.
+# Esta tarefa faz uma consulta simples a cada 3 dias para isso não acontecer.
+on:
+  schedule:
+    - cron: "17 12 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar o banco
+        run: |
+          curl -fsS "https://zgahngozkdjpafmiukyw.supabase.co/rest/v1/devotionals?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON}" -H "Authorization: Bearer ${SUPABASE_ANON}" -o /dev/null -w "HTTP %{http_code}\n"
+        env:
+          SUPABASE_ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnYWhuZ296a2RqcGFmbWl1a3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTE1MTIsImV4cCI6MjEwNzA4NzUxMn0.flQoe0J3ylpEzyILMLskriF5xcC4gsx3eBhzVhUoeRA
