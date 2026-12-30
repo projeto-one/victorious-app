@@ -1,0 +1,49 @@
+# Compilação da versão de iPhone no Codemagic.
+# Roda quando é iniciada à mão no painel do Codemagic (assim não gasta minutos a cada envio).
+workflows:
+  ios-testflight:
+    name: iPhone - TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Victorious
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: br.com.victorious.app
+      vars:
+        APP_STORE_APPLE_ID: 6853920478
+    scripts:
+      - name: Criar a pasta do iPhone e ajustar o projeto
+        script: |
+          flutter create . --org com.victorious --project-name victorious --platforms=ios,android
+          rm -f test/widget_test.dart
+          python3 tool/ios_prepare.py
+      - name: Dependências
+        script: flutter pub get
+      - name: Ícones
+        script: |
+          pip3 install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
+          python3 tool/make_icons.py
+          dart run flutter_launcher_icons
+      - name: CocoaPods
+        script: cd ios && pod install --repo-update
+      - name: Assinatura (certificado e perfil da Apple)
+        script: xcode-project use-profiles
+      - name: Compilar
+        script: |
+          ULTIMO=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          NUM=$((ULTIMO + 1))
+          flutter build ipa --release \
+            --build-name=1.0.$NUM --build-number=$NUM \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
