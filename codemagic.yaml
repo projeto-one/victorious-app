@@ -37,6 +37,8 @@ workflows:
         script: |
           ULTIMO=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
           NUM=$((ULTIMO + 1))
+          # nunca repetir um número já enviado (mesmo de envios que falharam)
+          if [ "$NUM" -le "$BUILD_NUMBER" ]; then NUM=$BUILD_NUMBER; fi
           flutter build ipa --release \
             --build-name=1.0.$NUM --build-number=$NUM \
             --export-options-plist=/Users/builder/export_options.plist
