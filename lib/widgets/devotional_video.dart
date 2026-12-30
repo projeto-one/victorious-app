@@ -1,3 +1,5 @@
+import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -33,13 +35,21 @@ class _DevotionalVideoState extends State<DevotionalVideo> {
     if (_c != null) return;
     final n = (widget.seed.abs() % DevotionalVideo.total) + 1;
     final name = 'assets/videos/v${n.toString().padLeft(2, '0')}.mp4';
-    final c = VideoPlayerController.asset(name, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+    // No iPhone, "misturar com outros sons" faz o sistema esconder o player da tela de bloqueio.
+    final ios = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    final c = VideoPlayerController.asset(name, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: !ios));
     _c = c;
     await Future.delayed(const Duration(milliseconds: 400));
     try {
       await c.initialize();
       if (!mounted) return;
       await c.setVolume(0);
+      // O vídeo mexe na configuração de áudio do iPhone: devolve a do devocional.
+      if (ios) {
+        try {
+          await (await AudioSession.instance).configure(const AudioSessionConfiguration.speech());
+        } catch (_) {}
+      }
       await c.setLooping(true);
       if (widget.playing) await c.play();
       setState(() => _ready = true);
